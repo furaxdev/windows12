@@ -328,6 +328,25 @@ else
   customize_one_image "${WIN_EDITION_ID:-}"
 fi
 
+# Nettoyage des répertoires de staging FUSE orphelins laissés par wimlib-imagex après un
+# "unmount --commit" (ex. install.wim.stagingXXXXXXXX à côté de install.wim). Bug réel
+# rencontré le 11/12/2026 : ce répertoire existe encore au moment où xorriso scanne
+# l'arborescence, mais ses fichiers temporaires ont déjà disparu quand xorriso essaie
+# réellement de les LIRE un peu plus tard (nettoyage asynchrone côté wimlib/OS après le
+# commit) — des milliers de "file does not exist" (comblés par des zéros) corrompent
+# l'ISO finale et la font gonfler. Ces répertoires ne font jamais partie de l'image
+# Windows réelle, donc on les supprime explicitement avant d'assembler l'ISO.
+if [[ "${DRY_RUN:-0}" -eq 0 && -n "${EXTRACT_DIR:-}" ]]; then
+  shopt -s nullglob
+  _stale_staging=("$EXTRACT_DIR"/sources/*.staging*)
+  shopt -u nullglob
+  if [[ ${#_stale_staging[@]} -gt 0 ]]; then
+    log_warn "Nettoyage de ${#_stale_staging[@]} répertoire(s) de staging wimlib orphelin(s) avant 60-build-iso : ${_stale_staging[*]}"
+    rm -rf "${_stale_staging[@]}"
+  fi
+  sync
+fi
+
 # Deuxième vérification d'espace disque juste avant l'étape la plus lourde (écriture de
 # l'ISO finale, ~= taille de l'ISO source). La vérification du module 00 porte sur l'espace
 # disponible AU DÉBUT du build — insuffisant si des étapes intermédiaires (ex. 48c, qui
