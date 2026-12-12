@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>OobeWelcome</AssemblyName>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Les 4 fonds d'écran réels (1 licence tierce + 3 générés originaux, voir
+         assets/wallpapers/CREDITS.md) sont embarqués DANS l'exe, comme apps/setup-wizard
+         le fait déjà pour son propre fond — évite toute dépendance de fichiers externes à
+         déposer au bon endroit relatif. SystemParametersInfo (Win32) exige un chemin de
+         fichier réel pour appliquer un fond d'écran : les ressources sont donc extraites
+         vers un dossier temporaire au lancement (voir NativeMethods.ExtractEmbeddedImage).
+    -->
+    <EmbeddedResource Include="..\..\assets\wallpapers\furax-wave-primary.jpg" LogicalName="wallpaper-0-primary.jpg" />
+    <EmbeddedResource Include="..\..\assets\wallpapers\generated-blue-magenta.jpg" LogicalName="wallpaper-1-blue-magenta.jpg" />
+    <EmbeddedResource Include="..\..\assets\wallpapers\generated-teal-violet.jpg" LogicalName="wallpaper-2-teal-violet.jpg" />
+    <EmbeddedResource Include="..\..\assets\wallpapers\generated-indigo-rose.jpg" LogicalName="wallpaper-3-indigo-rose.jpg" />
+  </ItemGroup>
+
+</Project>
