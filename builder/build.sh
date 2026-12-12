@@ -358,10 +358,6 @@ customize_one_image() {
     report_step "48i-settings-experimental" "SKIPPED" "expérimental, désactivé par défaut"
   fi
 
-  # Toujours déposé (zéro risque : dépôt de fichier, aucune exécution automatique) — c'est
-  # le contrepoint direct des personnalisations réellement appliquées ci-dessus.
-  module_49_rollback_scripts
-
   module_50_unmount
 }
 
