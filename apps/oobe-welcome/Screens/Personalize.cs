@@ -115,6 +115,36 @@ internal static class Personalize
         }
         stack.Children.Add(wallpaperGrid);
 
+        // --- Police d'écriture [Liste] ---
+        stack.Children.Add(new TextBlock
+        {
+            Text = "Police d'écriture",
+            Foreground = Brushes.White,
+            FontWeight = FontWeights.SemiBold,
+            Margin = new Thickness(0, 0, 0, 8),
+        });
+        var fontCombo = new ComboBox
+        {
+            Width = 260,
+            HorizontalAlignment = HorizontalAlignment.Left,
+            Margin = new Thickness(0, 0, 0, 24),
+        };
+        fontCombo.Items.Add("Segoe UI (par défaut)");
+        fontCombo.Items.Add("Inter");
+        fontCombo.Items.Add("Manrope");
+        fontCombo.SelectedIndex = 0;
+        fontCombo.SelectionChanged += (_, _) =>
+        {
+            var choice = fontCombo.SelectedItem as string;
+            NativeMethods.SetSystemFontSubstitute(choice switch
+            {
+                "Inter" => "Inter",
+                "Manrope" => "Manrope",
+                _ => null,
+            });
+        };
+        stack.Children.Add(fontCombo);
+
         var nextButton = OobeChrome.PillButton("Suivant");
         nextButton.Click += (_, _) => onNext();
         stack.Children.Add(nextButton);

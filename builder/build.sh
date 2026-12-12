@@ -188,6 +188,16 @@ if grep -q '^\s*oobe_welcome_experimental:\s*true' "$PROFILE_FILE"; then
 else
   FEATURE_OOBE_WELCOME_EXPERIMENTAL=0
 fi
+if grep -q '^\s*emoji_font_experimental:\s*true' "$PROFILE_FILE"; then
+  FEATURE_EMOJI_FONT_EXPERIMENTAL=1
+else
+  FEATURE_EMOJI_FONT_EXPERIMENTAL=0
+fi
+if grep -q '^\s*font_family_experimental:\s*true' "$PROFILE_FILE"; then
+  FEATURE_FONT_FAMILY_EXPERIMENTAL=1
+else
+  FEATURE_FONT_FAMILY_EXPERIMENTAL=0
+fi
 log_info "Feature trivial_marker (profil $PROFILE) : $FEATURE_TRIVIAL_MARKER"
 log_info "Feature wallpaper (profil $PROFILE) : $FEATURE_WALLPAPER"
 log_info "Feature installer_background (profil $PROFILE) : $FEATURE_INSTALLER_BACKGROUND"
@@ -202,6 +212,8 @@ log_info "Feature debrand_aggressive (profil $PROFILE) : $FEATURE_DEBRAND_AGGRES
 log_info "Feature cortana_experimental (profil $PROFILE) : $FEATURE_CORTANA_EXPERIMENTAL (EXPERIMENTAL — assistant local type Cortana, actions exécutables uniquement après confirmation explicite, aucun modèle .gguf fourni, opt-in uniquement)"
 log_info "Feature browser_identity_experimental (profil $PROFILE) : $FEATURE_BROWSER_IDENTITY_EXPERIMENTAL (EXPERIMENTAL — extension User-Agent/Client Hints 'Windows 12', logique testée réellement sous Chromium, installation manuelle, opt-in uniquement)"
 log_info "Feature oobe_welcome_experimental (profil $PROFILE) : $FEATURE_OOBE_WELCOME_EXPERIMENTAL (EXPERIMENTAL — notre propre écran de premier login à la place du vrai OOBE Windows, jamais un patch du composant système, opt-in uniquement, nécessite aussi first_logon actif)"
+log_info "Feature emoji_font_experimental (profil $PROFILE) : $FEATURE_EMOJI_FONT_EXPERIMENTAL (EXPERIMENTAL — remplace la police d'emojis par Noto Color Emoji, Google, OFL 1.1, opt-in uniquement)"
+log_info "Feature font_family_experimental (profil $PROFILE) : $FEATURE_FONT_FAMILY_EXPERIMENTAL (EXPERIMENTAL — dépose Inter/Manrope (Google Fonts, OFL 1.1), substitution laissée au choix de l'utilisateur via l'écran Personalize, opt-in uniquement)"
 
 # --- Pipeline ---
 module_00_validate
@@ -317,6 +329,20 @@ customize_one_image() {
   else
     log_step "48f-oobe-welcome-experimental : SKIPPED (EXPERIMENTAL, désactivé par défaut/par le profil $PROFILE)"
     report_step "48f-oobe-welcome-experimental" "SKIPPED" "expérimental, désactivé par défaut"
+  fi
+
+  if [[ "$FEATURE_EMOJI_FONT_EXPERIMENTAL" -eq 1 ]]; then
+    module_48g_emoji_font_experimental
+  else
+    log_step "48g-emoji-font-experimental : SKIPPED (EXPERIMENTAL, désactivé par défaut/par le profil $PROFILE)"
+    report_step "48g-emoji-font-experimental" "SKIPPED" "expérimental, désactivé par défaut"
+  fi
+
+  if [[ "$FEATURE_FONT_FAMILY_EXPERIMENTAL" -eq 1 ]]; then
+    module_48h_font_family_experimental
+  else
+    log_step "48h-font-family-experimental : SKIPPED (EXPERIMENTAL, désactivé par défaut/par le profil $PROFILE)"
+    report_step "48h-font-family-experimental" "SKIPPED" "expérimental, désactivé par défaut"
   fi
 
   # Toujours déposé (zéro risque : dépôt de fichier, aucune exécution automatique) — c'est

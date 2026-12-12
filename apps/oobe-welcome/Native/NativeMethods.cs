@@ -84,6 +84,35 @@ public static class NativeMethods
     }
 
     /// <summary>
+    /// Substitution de police système (clé HKCU, prioritaire sur HKLM — n'affecte que
+    /// l'utilisateur courant, pas besoin de droits admin). "Segoe UI (par défaut)" =
+    /// fontName null/vide => supprime la valeur (retour au stock) ; sinon la définit.
+    /// Les fichiers Inter.ttf/Manrope.ttf sont déposés + enregistrés par
+    /// builder/modules/48h-font-family-experimental.sh, indépendamment de ce choix —
+    /// cette méthode ne fait QUE la substitution, jamais le dépôt/enregistrement lui-même.
+    /// </summary>
+    public static void SetSystemFontSubstitute(string? fontName)
+    {
+        try
+        {
+            using var key = Registry.CurrentUser.CreateSubKey(
+                @"Software\Microsoft\Windows NT\CurrentVersion\FontSubstitutes");
+            if (string.IsNullOrEmpty(fontName))
+            {
+                key.DeleteValue("Segoe UI", throwOnMissingValue: false);
+            }
+            else
+            {
+                key.SetValue("Segoe UI", fontName, RegistryValueKind.String);
+            }
+        }
+        catch
+        {
+            /* non-fatal */
+        }
+    }
+
+    /// <summary>
     /// Couleur d'accent manuelle. Clé communautairement documentée (utilisée par plusieurs
     /// outils de theming Windows connus), PAS une ADMX officielle — contrairement à
     /// AppsUseLightTheme/ColorPrevalence qui sont, elles, déjà confirmées par hivexget dans

@@ -212,6 +212,23 @@ des machines fraîches rebootables en vrai OOBE).
 
 Flags de profil `oobe_welcome_experimental`, désactivé par défaut partout (nécessite aussi `first_logon` actif pour être lancé). Module : `builder/modules/48f-oobe-welcome-experimental.sh`.
 
+## 🔤 Emojis et polices système (nouvelle techno, 12/12/2026)
+
+Demande explicite de FuraxDev : "Des nouvelles polices / emojis !!" — après une tentative
+avortée de créer des emojis 100% originaux (voir historique : bute sur un détail d'implémentation
+du format CBDT/CBLC que la libfreetype de ce sandbox ne sait pas décoder, PNG non supporté),
+pivot explicite vers "mes les emojis google" (réutiliser une vraie police existante plutôt
+que d'en fabriquer une) + "crée un nouveau paramètre nommé Police d'écriture [Liste]".
+
+| Fonctionnalité | État | Faisabilité | Implémentation |
+|---|---|---|---|
+| Police d'emojis Noto Color Emoji (remplace Segoe UI Emoji) | `PARTIAL` (vérifiée réellement en rendu), application au boot `UNCONFIRMED` | Facile | `builder/modules/48g-emoji-font-experimental.sh` : dépose `assets/fonts/NotoColorEmoji.ttf` (variante officielle "WindowsCompatible" du projet `googlefonts/noto-emoji`, licence SIL OFL 1.1) dans `Windows\Fonts`, l'enregistre, puis écrit `HKLM\...\FontSubstitutes\"Segoe UI Emoji"="Noto Color Emoji"` (mécanisme de substitution standard Windows, réversible, la vraie Segoe UI Emoji reste intacte sur disque). **Vérifié réellement** (12/12/2026) : chargement + rendu de 4 emojis couleur (😀🎉🚀❤️) obtenus via FreeType et inspectés visuellement — a nécessité de forcer le chargement de la libfreetype SYSTÈME de ce sandbox (celle fournie par le paquet Python `freetype-py` manque le support PNG, nécessaire aux formats CBDT ; confirmé indépendamment sur notre propre tentative de police ET sur ce vrai fichier Google, donc limite de l'environnement, pas du fichier). |
+| Polices système alternatives Inter / Manrope (remplace Segoe UI) | `PARTIAL` (polices vérifiées réellement en rendu), application réelle `UNCONFIRMED` | Moyenne | `builder/modules/48h-font-family-experimental.sh` : dépose `assets/fonts/Inter.ttf`/`Manrope.ttf` (Google Fonts, licence SIL OFL 1.1, polices variables récupérées depuis `google/fonts`) dans `Windows\Fonts` + les enregistre — **mais n'active rien par défaut** (contrairement à l'emoji : backlog #89 prévenait du risque de casse d'UI si imposé globalement). **Vérifié réellement** : chargement + rendu de texte avec les deux polices via FreeType/Pillow, résultat inspecté visuellement. |
+| Contrôle "Police d'écriture [Liste]" dans l'écran Personnaliser | `IMPLEMENTED` (mécanisme), application réelle `UNCONFIRMED` | Facile | `apps/oobe-welcome/Screens/Personalize.cs` : liste déroulante (Segoe UI par défaut / Inter / Manrope) à côté des contrôles thème/accent/fond d'écran. Sélectionner une police appelle `NativeMethods.SetSystemFontSubstitute` qui écrit `HKCU\...\FontSubstitutes\"Segoe UI"` (clé HKCU, pas HKLM — n'affecte que l'utilisateur courant, aucun droit admin nécessaire) ; "Segoe UI (par défaut)" supprime la valeur plutôt que d'en écrire une (retour au stock, pas une resimulation). |
+| Emojis 100% originaux Furax (dessinés par le projet) | `ABANDONNÉ` (12/12/2026) | — | Tentative réelle : 4 emojis dessinés (Pillow, `gen_emojis.py` — fichiers non conservés), police CBDT/CBLC construite à la main avec les vraies classes fontTools (`E_B_L_C_`/`C_B_D_T_`, pas une réimplémentation du format binaire). La police compilait et se relisait (cmap/strikes corrects), mais le rendu final (décompression PNG) échouait avec "unimplemented feature" dans CE sandbox — diagnostiqué comme une limite de la libfreetype fournie par le paquet Python local (confirmé en reproduisant exactement la même erreur sur le vrai fichier Google Noto Color Emoji), pas un défaut de notre police. Abandonné sur demande explicite de l'utilisateur au profit de Noto Color Emoji (ligne ci-dessus), plutôt que de continuer à déboguer un problème d'outillage local sans lien avec Windows lui-même. |
+
+Flags de profil `emoji_font_experimental` et `font_family_experimental`, désactivés par défaut partout. Modules : `builder/modules/48g-emoji-font-experimental.sh` et `48h-font-family-experimental.sh`.
+
 
 
 Liste de fonctionnalités/idées supplémentaires envisageables pour le projet, au-delà de ce qui est directement inspiré de la vidéo concept. **Aucune de ces lignes n'est implémentée** sauf mention contraire — c'est un backlog de brainstorm, pas un plan engagé. Chaque catégorie suit la même règle d'honnêteté que le reste du document.
