@@ -425,14 +425,14 @@ fi
 module_60_build_iso
 
 if [[ -n "$EDITIONS" ]]; then
-  log_warn "Mode multi-éditions : 70-validate-output ne vérifie le marqueur/raccourci de rollback QUE dans la DERNIÈRE édition personnalisée ($WIM_INDEX) — pas dans chacune. Les autres éditions ont bien été personnalisées (voir le rapport ci-dessus pour chaque édition), simplement pas re-vérifiées individuellement par ce module."
+  log_warn "Mode multi-éditions : 70-validate-output ne vérifie le marqueur QUE dans la DERNIÈRE édition personnalisée ($WIM_INDEX) — pas dans chacune. Les autres éditions ont bien été personnalisées (voir le rapport ci-dessus pour chaque édition), simplement pas re-vérifiées individuellement par ce module."
 fi
 module_70_validate_output
 
 # Nettoyage auto de l'arborescence extraite (évite l'accumulation disque entre builds).
 # APRÈS le module 70 (pas avant) : celui-ci lit encore $WIM_PATH (= $EXTRACT_DIR/sources/
-# install.wim) pour vérifier la présence du marqueur et du raccourci de rollback DANS
-# l'image — le supprimer plus tôt désactiverait silencieusement cette vérification.
+# install.wim) pour vérifier la présence du marqueur DANS l'image — le supprimer plus tôt
+# désactiverait silencieusement cette vérification.
 # Respecte --keep-work (inspection post-build) et ne s'applique qu'en mode réel.
 if [[ "${DRY_RUN:-0}" -eq 0 && "${KEEP_WORK:-0}" -eq 0 && -n "${EXTRACT_DIR:-}" && -d "${EXTRACT_DIR:-}" ]]; then
   log_info "Nettoyage de l'arborescence extraite ($EXTRACT_DIR), désormais inutile (contenu dans $OUT_ISO)..."

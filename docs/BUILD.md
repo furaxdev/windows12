@@ -102,16 +102,13 @@ Ordre d'exécution réel (voir `builder/build.sh`) :
                              Mode Jeu, Game Bar arrière-plan
 48-taskbar-experimental : DÉSACTIVÉ PAR DÉFAUT — dépose uniquement de la documentation,
                              n'installe/n'exécute jamais rien automatiquement
-49-rollback-scripts : toujours actif — dépose le script de rollback + un raccourci
-                             bureau .bat
 50-unmount : démonte avec commit (wimlib-imagex unmount --commit), vérifie
                              qu'aucun mount ne subsiste
 60-build-iso : régénère une ISO bootable (xorriso -as mkisofs, El Torito
                              BIOS+UEFI explicite — xorriso ne peut pas rejouer le boot
                              catalog d'une ISO UDF source, voir 60-build-iso.sh)
-70-validate-output : vérifie taille, lisibilité, présence d'install.wim, du fichier
-                             marqueur et du raccourci bureau dans l'ISO générée, calcule
-                             son SHA-256
+70-validate-output : vérifie taille, lisibilité, présence d'install.wim et du fichier
+                             marqueur dans l'ISO générée, calcule son SHA-256
 ```
 
 `[opt.]` = activable/désactivable par le profil (`builder/profiles/*.yaml`), tous activés par défaut dans `minimal`/`full`/`lite` sauf `taskbar_floating_pill_experimental`.

@@ -14,8 +14,8 @@
     autres de s'exécuter, et n'empêche jamais l'ouverture de session.
 
     ⚠️ Honnêteté : cette logique est un miroir volontaire de ce que les modules du builder
-    écrivent hors ligne (mêmes clés, mêmes valeurs, testées offline via
-    builder/tools/test_rollback_offline.sh). Mais CE script lui-même — son déclenchement
+    écrivent hors ligne (mêmes clés, mêmes valeurs, écriture+relecture testées offline via
+    hivex sur de vraies ruches Windows). Mais CE script lui-même — son déclenchement
     réel par la tâche planifiée après une mise à jour Windows, et son effet réel sur un
     Windows redémarré — n'a PAS pu être vérifié dans cet environnement de développement
     (pas de boot Windows possible ici). Voir docs/FEATURES.md et docs/TESTING.md.

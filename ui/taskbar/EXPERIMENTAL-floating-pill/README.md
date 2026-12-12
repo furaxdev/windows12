@@ -21,7 +21,7 @@
 | **Rendu visuel réel sur un Windows démarré** | `UNCONFIRMED` — pas de boot Windows possible dans cet environnement de développement (pas de `/dev/kvm`, voir historique du projet) |
 | Comportement des 3 pilules (positionnement, clics, masquage/restauration de la vraie barre) | `UNCONFIRMED` pour la même raison |
 | Zone système complète (icônes d'autres apps, flyouts volume/wifi réels) | **Volontairement PAS implémenté** — réimplémenter le protocole `Shell_NotifyIcon` est un sous-système reconnu comme l'un des plus complexes de tout remplacement de shell Windows (des projets matures comme Cairo Shell y ont mis des années). Le MVP ouvre les vrais Paramètres rapides (Win+A) au clic à la place. |
-| Rollback | `IMPLEMENTED` (arrête le processus + supprime la clé `Run`) dans `scripts/rollback/Rollback-Windows12.ps1`, même limite `UNCONFIRMED` sur l'exécution réelle |
+| Désactivation | `IMPLEMENTED` (depuis l'app elle-même : fin de tâche restaure la vraie barre instantanément) — le script PowerShell dédié qui faisait aussi ça a été retiré du projet (12/12/2026) |
 
 ## Pourquoi c'est encore désactivé par défaut
 
@@ -35,10 +35,10 @@ Même règle que toujours dans ce projet : ne jamais prétendre qu'une fonctionn
 4. Installe l'ISO sur une vraie machine ou VM avec accélération matérielle (pas d'émulation logicielle pure — la vraie limite de cet environnement de dev).
 5. À l'ouverture de session, la barre flottante devrait démarrer automatiquement (clé `Run`).
 
-## Rollback
+## Désactivation
 
 - **Depuis l'app elle-même** : Ctrl+Alt+Suppr → Gestionnaire des tâches → fin de tâche sur `Taskbar.exe`. La vraie barre des tâches revient instantanément (bloc `finally` du programme).
-- **Rollback complet** : `Rollback-Windows12.ps1` arrête le processus et supprime la clé `Run` — la barre flottante ne redémarrera plus aux sessions suivantes.
+- Pour empêcher le redémarrage automatique aux sessions suivantes, supprimer manuellement la clé `Run` correspondante (ou utiliser la bascule dans `apps/settings`, voir `docs/FEATURES.md`).
 - Rien n'est irréversible : la vraie barre des tâches Windows n'est jamais modifiée sur disque, seulement cachée pendant que l'app tourne.
 
 ## Code source
