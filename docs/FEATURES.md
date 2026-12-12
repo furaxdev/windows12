@@ -177,6 +177,20 @@ Demande explicite de FuraxDev : "on refait Cortana ! et on fait qu'il a pas beso
 
 Flag de profil `cortana_experimental`, désactivé par défaut partout (même pattern que `taskbar_floating_pill_experimental`/`setup_wizard_experimental`). Module : `builder/modules/48d-cortana-experimental.sh`.
 
+## 🧭 Furax Browser Identity — User-Agent "Windows 12" (nouvelle techno, 12/12/2026)
+
+Demande explicite de FuraxDev : "Add un truc pr modifier les infos du navigateur" —
+précisé ensuite : User-Agent + infos système affichées par le navigateur, pour tous les
+navigateurs (Edge préinstallé, Chrome/Firefox si l'utilisateur les installe).
+
+| Fonctionnalité | État | Faisabilité | Implémentation |
+|---|---|---|---|
+| Extension qui réécrit User-Agent / Client Hints en "Windows 12" | `TESTED` (logique) / `PARTIAL` (déploiement) | Moyenne | `apps/furax-browser-identity/extension/` : extension Manifest V3 (compatible Edge/Chrome). `navigator-override.js` injecté en `"world": "MAIN"` (piège réel rencontré : un content script en isolated world a sa PROPRE copie de `navigator`, le modifier n'a aucun effet visible côté page — corrigé en passant au world principal) réécrit `navigator.userAgent`/`appVersion` (regex sur "Windows NT x.y") et `navigator.userAgentData` (platform/platformVersion via Client Hints). `rules.json` (declarativeNetRequest) réécrit aussi l'en-tête HTTP `User-Agent` envoyé aux serveurs. **Vérifié réellement** (12/12/2026) avec le vrai binaire Chromium de ce sandbox (`/opt/pw-browsers/chromium` via Playwright) : extension chargée (`--load-extension`), page de test + mini serveur HTTP local confirmant les 4 signaux (`navigator.userAgent`, `navigator.appVersion`, en-tête HTTP reçu côté serveur, `userAgentData.platform`/`platformVersion`) à "Windows 12" — test réel avec requête HTTP réelle, pas une relecture de code. |
+| Installation automatique dans Edge (sans clic) | `CONCEPT ONLY` (pour cette version) | Difficile | Nécessiterait de packager l'extension en `.crx` signé (format CRX3 : conteneur protobuf + signature RSA) puis de la force-installer via la policy `HKLM\...\Edge\ExtensionSettings`. Volontairement PAS tenté : recréer le format CRX3 de zéro sans pouvoir vérifier le résultat dans un vrai Edge démarré ferait courir le risque de produire un paquet subtilement invalide qui semblerait correct ici mais échouerait silencieusement au boot. À la place : `builder/modules/48e-browser-identity-experimental.sh` dépose l'extension prête à l'emploi dans `C:\FuraxWindows12\browser-extension\` + autorise la policy `ExtensionDeveloperModeAllowed`=1 (Edge, et tentative best-effort pour Chrome). Il reste **1 clic manuel** documenté (`LISEZ-MOI.txt` déposé dans le même dossier) : edge://extensions → Mode développeur → Charger l'extension non empaquetée. |
+| Firefox | `PLANNED` | Moyenne | Même logique JS réutilisable (WebExtensions standard), mais Firefox n'est pas préinstallé sur Windows et son mécanisme de policy (`policies.json` dans le dossier d'installation) ne peut pas être préparé à l'avance puisque ce dossier n'existe pas tant que Firefox n'est pas installé — non implémenté pour l'instant. |
+
+Flag de profil `browser_identity_experimental`, désactivé par défaut partout (même pattern que les autres modules expérimentaux). Module : `builder/modules/48e-browser-identity-experimental.sh`.
+
 
 
 Liste de fonctionnalités/idées supplémentaires envisageables pour le projet, au-delà de ce qui est directement inspiré de la vidéo concept. **Aucune de ces lignes n'est implémentée** sauf mention contraire — c'est un backlog de brainstorm, pas un plan engagé. Chaque catégorie suit la même règle d'honnêteté que le reste du document.
