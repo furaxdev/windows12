@@ -198,6 +198,11 @@ if grep -q '^\s*font_family_experimental:\s*true' "$PROFILE_FILE"; then
 else
   FEATURE_FONT_FAMILY_EXPERIMENTAL=0
 fi
+if grep -q '^\s*settings_experimental:\s*true' "$PROFILE_FILE"; then
+  FEATURE_SETTINGS_EXPERIMENTAL=1
+else
+  FEATURE_SETTINGS_EXPERIMENTAL=0
+fi
 log_info "Feature trivial_marker (profil $PROFILE) : $FEATURE_TRIVIAL_MARKER"
 log_info "Feature wallpaper (profil $PROFILE) : $FEATURE_WALLPAPER"
 log_info "Feature installer_background (profil $PROFILE) : $FEATURE_INSTALLER_BACKGROUND"
@@ -214,6 +219,7 @@ log_info "Feature browser_identity_experimental (profil $PROFILE) : $FEATURE_BRO
 log_info "Feature oobe_welcome_experimental (profil $PROFILE) : $FEATURE_OOBE_WELCOME_EXPERIMENTAL (EXPERIMENTAL — notre propre écran de premier login à la place du vrai OOBE Windows, jamais un patch du composant système, opt-in uniquement, nécessite aussi first_logon actif)"
 log_info "Feature emoji_font_experimental (profil $PROFILE) : $FEATURE_EMOJI_FONT_EXPERIMENTAL (EXPERIMENTAL — remplace la police d'emojis par Noto Color Emoji, Google, OFL 1.1, opt-in uniquement)"
 log_info "Feature font_family_experimental (profil $PROFILE) : $FEATURE_FONT_FAMILY_EXPERIMENTAL (EXPERIMENTAL — dépose Inter/Manrope (Google Fonts, OFL 1.1), substitution laissée au choix de l'utilisateur via l'écran Personalize, opt-in uniquement)"
+log_info "Feature settings_experimental (profil $PROFILE) : $FEATURE_SETTINGS_EXPERIMENTAL (EXPERIMENTAL — notre propre panneau de réglages 'Furax Settings' restylé, jamais un patch du vrai SystemSettings.exe, opt-in uniquement)"
 
 # --- Pipeline ---
 module_00_validate
@@ -343,6 +349,13 @@ customize_one_image() {
   else
     log_step "48h-font-family-experimental : SKIPPED (EXPERIMENTAL, désactivé par défaut/par le profil $PROFILE)"
     report_step "48h-font-family-experimental" "SKIPPED" "expérimental, désactivé par défaut"
+  fi
+
+  if [[ "$FEATURE_SETTINGS_EXPERIMENTAL" -eq 1 ]]; then
+    module_48i_settings_experimental
+  else
+    log_step "48i-settings-experimental : SKIPPED (EXPERIMENTAL, désactivé par défaut/par le profil $PROFILE)"
+    report_step "48i-settings-experimental" "SKIPPED" "expérimental, désactivé par défaut"
   fi
 
   # Toujours déposé (zéro risque : dépôt de fichier, aucune exécution automatique) — c'est

@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>FuraxSettings</AssemblyName>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\assets\wallpapers\furax-wave-primary.jpg" LogicalName="wallpaper-0-primary.jpg" />
+    <EmbeddedResource Include="..\..\assets\wallpapers\generated-blue-magenta.jpg" LogicalName="wallpaper-1-blue-magenta.jpg" />
+    <EmbeddedResource Include="..\..\assets\wallpapers\generated-teal-violet.jpg" LogicalName="wallpaper-2-teal-violet.jpg" />
+    <EmbeddedResource Include="..\..\assets\wallpapers\generated-indigo-rose.jpg" LogicalName="wallpaper-3-indigo-rose.jpg" />
+  </ItemGroup>
+
+</Project>

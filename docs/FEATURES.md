@@ -229,6 +229,26 @@ que d'en fabriquer une) + "crée un nouveau paramètre nommé Police d'écriture
 
 Flags de profil `emoji_font_experimental` et `font_family_experimental`, désactivés par défaut partout. Modules : `builder/modules/48g-emoji-font-experimental.sh` et `48h-font-family-experimental.sh`.
 
+## ⚙️ Furax Settings — notre propre panneau de réglages (nouvelle techno, 12/12/2026)
+
+Demande explicite de FuraxDev : "faut faire les settings (Win+I) personnalisé" ->
+précisé "je parle de Paramètres Windows je veux le restyler" -> insisté "ON MODIFIE LE
+SETTINGS.EXE ET ON FAIT ENORMEMENT DE TESTS" — refusé pour le vrai binaire
+(`SystemSettings.exe`, paquet MSIX signé Microsoft, même ligne rouge que
+`setup.exe`/`SetupPlatform.exe`/`oobe.exe` tenue depuis le début du projet : aucun volume de
+tests ne compense l'absence totale de moyen de vérifier un patch sur un composant signé sans
+boot Windows possible dans cet environnement). Implémenté à la place : une app séparée,
+jamais une interception ni un remplacement du vrai Win+I.
+
+| Fonctionnalité | État | Faisabilité | Implémentation |
+|---|---|---|---|
+| Panneau "Furax Settings" (nav latérale + pages, style vagues/cartes vitrées) | `PARTIAL` (compilation vérifiée), rendu réel `UNCONFIRMED` | Moyenne | `apps/settings/` : app C#/.NET 8 WPF, 3 pages (Personnalisation / Applications Furax / À propos), nav latérale façon vrai Settings. **Compilation vérifiée réellement** : `dotnet build`/`dotnet publish -r win-x64 --self-contained` réussissent, exécutable PE32+ Windows réel confirmé via `file`. |
+| Page Personnalisation (thème, accent, fond d'écran, police) | `IMPLEMENTED` (mécanisme, mêmes clés que `apps/oobe-welcome`) | Facile | Réutilise exactement les mêmes écritures registre déjà réelles/vérifiées ailleurs dans le projet (`46-theme.sh`, `SystemParametersInfo`, `FontSubstitutes`) — accessibles ici À TOUT MOMENT, pas juste une fois au premier login. |
+| Page Applications Furax (bascules démarrage auto Cortana/Taskbar) | `IMPLEMENTED` (mécanisme) | Facile | Ajoute/retire la clé `HKCU\...\Run` correspondante selon l'état de la case à cocher (lu à l'ouverture via `IsAppAutostartEnabled`) — ne lance/n'arrête rien tout de suite, effectif au prochain login. |
+| Accroche (raccourci bureau) | `IMPLEMENTED` (mécanisme) | Facile | `.bat` texte déposé sur le Bureau public (même pattern que les raccourcis déjà utilisés dans ce projet), lance `C:\Windows12\settings\FuraxSettings.exe`. Le vrai Win+I n'est ni intercepté ni modifié — reste accessible normalement à côté. |
+
+Flag de profil `settings_experimental`, désactivé par défaut partout. Module : `builder/modules/48i-settings-experimental.sh`.
+
 
 
 Liste de fonctionnalités/idées supplémentaires envisageables pour le projet, au-delà de ce qui est directement inspiré de la vidéo concept. **Aucune de ces lignes n'est implémentée** sauf mention contraire — c'est un backlog de brainstorm, pas un plan engagé. Chaque catégorie suit la même règle d'honnêteté que le reste du document.
