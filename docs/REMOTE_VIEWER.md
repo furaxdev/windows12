@@ -17,7 +17,7 @@ C'est une page statique (HTML/JS, aucun serveur backend) déployée sur Vercel, 
 ### 1. Lancer la VM avec le port VNC/WebSocket exposé
 
 ```bash
-./vm/test-vm.sh --iso FuraxWindows12-Beta-x64.iso --vnc-websocket 5959
+./vm/test-vm.sh --iso Windows12-Beta-x64.iso --vnc-websocket 5959
 ```
 
 Ça démarre QEMU sans fenêtre graphique locale, avec l'écran exposé en WebSocket sur `127.0.0.1:5959` (accessible uniquement depuis ta machine à ce stade).

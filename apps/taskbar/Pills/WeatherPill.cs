@@ -1,7 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 
-namespace FuraxTaskbar.Pills;
+namespace Taskbar.Pills;
 
 /// <summary>
 /// Pilule météo. Honnêteté : affiche des valeurs STATIQUES pour ce MVP — brancher une

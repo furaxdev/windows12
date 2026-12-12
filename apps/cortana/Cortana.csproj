@@ -13,7 +13,7 @@
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AssemblyName>FuraxCortana</AssemblyName>
+    <AssemblyName>Cortana</AssemblyName>
     <ApplicationIcon Condition="Exists('app.ico')">app.ico</ApplicationIcon>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
     <InvariantGlobalization>true</InvariantGlobalization>

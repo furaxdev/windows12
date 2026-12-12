@@ -74,42 +74,42 @@ Options principales : voir `./builder/build.sh --help`. Le script doit tourner e
 Ordre d'exécution réel (voir `builder/build.sh`) :
 
 ```
-00-validate               : ISO présente, lisible (xorriso), install.wim/.esd présent, outils
+00-validate : ISO présente, lisible (xorriso), install.wim/.esd présent, outils
                              dispo, privilèges root, espace disque (~2.5x taille ISO),
                              SHA-256 calculé et loggé
-10-extract                : extraction complète de l'ISO (7z, lecteur UDF — xorriso ne lit
+10-extract : extraction complète de l'ISO (7z, lecteur UDF — xorriso ne lit
                              pas correctement les ISO Windows modernes, voir 10-extract.sh)
                              vers un dossier de travail isolé — l'ISO source n'est JAMAIS
                              ouverte en écriture
-43-autounattend  [opt.]    : dépose autounattend.xml à la racine de l'ISO (XML validé bien
+43-autounattend [opt.] : dépose autounattend.xml à la racine de l'ISO (XML validé bien
                              formé avant dépôt)
 44-installer-background [opt.] : monte boot.wim (index Setup) séparément, remplace le fond
                              d'écran de l'assistant Windows Setup
-20-identify                : repère install.wim ou install.esd, liste les éditions/index
+20-identify : repère install.wim ou install.esd, liste les éditions/index
                              (wimlib-imagex info) — index 1 par défaut, confirmé "Core"
                              sur l'ISO Windows 11 25H2 EnglishInternational officielle
-30-mount                   : monte l'index choisi en lecture/écriture (wimlib-imagex
+30-mount : monte l'index choisi en lecture/écriture (wimlib-imagex
                              mountrw, FUSE)
 40-customize-minimal [opt.]: preuve de mécanisme — fichier marqueur + valeur de registre
                              de test (pas une vraie personnalisation)
-41-first-logon   [opt.]    : dépose un script PowerShell + entrée RunOnce (point de
+41-first-logon [opt.] : dépose un script PowerShell + entrée RunOnce (point de
                              restauration + message de bienvenue au premier login)
-42-branding      [opt.]    : "By FuraxDev" dans winver + OEMInformation
-45-wallpaper     [opt.]    : remplace le fond d'écran par défaut du bureau
-46-theme         [opt.]    : thème sombre + accent coloré + icônes centrées
+42-branding [opt.] : "By FuraxDev" dans winver + OEMInformation
+45-wallpaper [opt.] : remplace le fond d'écran par défaut du bureau
+46-theme [opt.] : thème sombre + accent coloré + icônes centrées
 47-privacy-performance [opt.] : télémétrie=Basique, Copilot désactivé, updates différés,
                              suggestions Menu Démarrer désactivées, presse-papiers,
                              Mode Jeu, Game Bar arrière-plan
-48-taskbar-experimental    : DÉSACTIVÉ PAR DÉFAUT — dépose uniquement de la documentation,
+48-taskbar-experimental : DÉSACTIVÉ PAR DÉFAUT — dépose uniquement de la documentation,
                              n'installe/n'exécute jamais rien automatiquement
-49-rollback-scripts        : toujours actif — dépose le script de rollback + un raccourci
+49-rollback-scripts : toujours actif — dépose le script de rollback + un raccourci
                              bureau .bat
-50-unmount                 : démonte avec commit (wimlib-imagex unmount --commit), vérifie
+50-unmount : démonte avec commit (wimlib-imagex unmount --commit), vérifie
                              qu'aucun mount ne subsiste
-60-build-iso                : régénère une ISO bootable (xorriso -as mkisofs, El Torito
+60-build-iso : régénère une ISO bootable (xorriso -as mkisofs, El Torito
                              BIOS+UEFI explicite — xorriso ne peut pas rejouer le boot
                              catalog d'une ISO UDF source, voir 60-build-iso.sh)
-70-validate-output          : vérifie taille, lisibilité, présence d'install.wim, du fichier
+70-validate-output : vérifie taille, lisibilité, présence d'install.wim, du fichier
                              marqueur et du raccourci bureau dans l'ISO générée, calcule
                              son SHA-256
 ```

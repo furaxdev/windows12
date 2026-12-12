@@ -1,7 +1,7 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace FuraxCortana.Native;
+namespace Cortana.Native;
 
 /// <summary>P/Invoke pour le contrôle clavier/souris (SendInput) et le raccourci clavier
 /// global (RegisterHotKey) — toutes des API Win32 publiques et documentées, aucune astuce.

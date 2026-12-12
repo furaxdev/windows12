@@ -8,11 +8,11 @@ _log_ts() { date '+%Y-%m-%d %H:%M:%S'; }
 
 WARNING_LINES=()
 
-log_info()  { printf '[%s] [INFO ] %s\n'  "$(_log_ts)" "$*" | tee -a "${LOG_FILE:-/dev/null}" ; }
-log_warn()  { printf '[%s] [WARN ] %s\n'  "$(_log_ts)" "$*" | tee -a "${LOG_FILE:-/dev/null}" >&2 ; WARNING_LINES+=("$*") ; }
-log_error() { printf '[%s] [ERROR] %s\n'  "$(_log_ts)" "$*" | tee -a "${LOG_FILE:-/dev/null}" >&2 ; }
-log_step()  { printf '[%s] [STEP ] === %s ===\n' "$(_log_ts)" "$*" | tee -a "${LOG_FILE:-/dev/null}" ; }
-log_cmd()   { printf '[%s] [CMD  ] %s\n'  "$(_log_ts)" "$*" | tee -a "${LOG_FILE:-/dev/null}" ; }
+log_info() { printf '[%s] [INFO ] %s\n' "$(_log_ts)" "$*" | tee -a "${LOG_FILE:-/dev/null}" ; }
+log_warn() { printf '[%s] [WARN ] %s\n' "$(_log_ts)" "$*" | tee -a "${LOG_FILE:-/dev/null}" >&2 ; WARNING_LINES+=("$*") ; }
+log_error() { printf '[%s] [ERROR] %s\n' "$(_log_ts)" "$*" | tee -a "${LOG_FILE:-/dev/null}" >&2 ; }
+log_step() { printf '[%s] [STEP ] === %s ===\n' "$(_log_ts)" "$*" | tee -a "${LOG_FILE:-/dev/null}" ; }
+log_cmd() { printf '[%s] [CMD ] %s\n' "$(_log_ts)" "$*" | tee -a "${LOG_FILE:-/dev/null}" ; }
 
 # Exécute une commande en la journalisant. En mode --dry-run, l'affiche sans l'exécuter.
 run() {
@@ -41,40 +41,40 @@ write_report() {
   fi
   {
     echo "======================================================================"
-    echo "Furax Windows 12 Beta — Rapport de build (Release Candidate)"
+    echo "Windows 12 Beta — Rapport de build (Release Candidate)"
     echo "======================================================================"
     echo ""
     echo "--- Build ---"
-    echo "Build ID       : ${BUILD_ID:-N/A}"
-    echo "Démarré        : ${BUILD_START_TS:-N/A}"
-    echo "Terminé        : $(_log_ts)"
-    echo "Profil         : ${PROFILE:-N/A}"
-    echo "Mode           : $([[ "${DRY_RUN:-0}" -eq 1 ]] && echo 'DRY-RUN (aucune modification)' || echo 'RÉEL')"
+    echo "Build ID : ${BUILD_ID:-N/A}"
+    echo "Démarré : ${BUILD_START_TS:-N/A}"
+    echo "Terminé : $(_log_ts)"
+    echo "Profil : ${PROFILE:-N/A}"
+    echo "Mode : $([[ "${DRY_RUN:-0}" -eq 1 ]] && echo 'DRY-RUN (aucune modification)' || echo 'RÉEL')"
     echo ""
     echo "--- Source Windows ---"
-    echo "ISO source     : ${ISO_PATH:-N/A}"
+    echo "ISO source : ${ISO_PATH:-N/A}"
     echo "SHA-256 source : ${ISO_SHA256:-N/A}"
-    echo "Produit        : ${WIN_PRODUCT_NAME:-N/A}"
-    echo "Édition        : ${WIN_EDITION_ID:-N/A}"
-    echo "Architecture   : ${WIN_ARCHITECTURE:-N/A}"
-    echo "Version        : ${WIN_MAJOR_VERSION:-N/A}.${WIN_MINOR_VERSION:-N/A} (build ${WIN_BUILD:-N/A}.${WIN_SP_BUILD:-N/A})"
-    echo "Langues        : ${WIN_LANGUAGES:-N/A}"
+    echo "Produit : ${WIN_PRODUCT_NAME:-N/A}"
+    echo "Édition : ${WIN_EDITION_ID:-N/A}"
+    echo "Architecture : ${WIN_ARCHITECTURE:-N/A}"
+    echo "Version : ${WIN_MAJOR_VERSION:-N/A}.${WIN_MINOR_VERSION:-N/A} (build ${WIN_BUILD:-N/A}.${WIN_SP_BUILD:-N/A})"
+    echo "Langues : ${WIN_LANGUAGES:-N/A}"
     echo ""
     echo "--- Fonctionnalités activées / désactivées (profil ${PROFILE:-N/A}) ---"
-    echo "trivial_marker (preuve de mécanisme)         : $([[ "${FEATURE_TRIVIAL_MARKER:-0}" -eq 1 ]] && echo ACTIVÉ || echo désactivé)"
+    echo "trivial_marker (preuve de mécanisme) : $([[ "${FEATURE_TRIVIAL_MARKER:-0}" -eq 1 ]] && echo ACTIVÉ || echo désactivé)"
     echo "first_logon (bienvenue + point restauration) : $([[ "${FEATURE_FIRST_LOGON:-0}" -eq 1 ]] && echo "ACTIVÉ (exécution réelle UNCONFIRMED)" || echo désactivé)"
-    echo "branding (\"By FuraxDev\" winver + OEM)         : $([[ "${FEATURE_BRANDING:-0}" -eq 1 ]] && echo ACTIVÉ || echo désactivé)"
-    echo "wallpaper (fond d'écran par défaut)          : $([[ "${FEATURE_WALLPAPER:-0}" -eq 1 ]] && echo ACTIVÉ || echo désactivé)"
-    echo "installer_background (fond assistant Setup)  : $([[ "${FEATURE_INSTALLER_BACKGROUND:-0}" -eq 1 ]] && echo ACTIVÉ || echo désactivé)"
-    echo "autounattend (compte local + saut d'écrans)  : $([[ "${FEATURE_AUTOUNATTEND:-0}" -eq 1 ]] && echo "ACTIVÉ (comportement au boot UNCONFIRMED)" || echo désactivé)"
+    echo "branding (\"By FuraxDev\" winver + OEM) : $([[ "${FEATURE_BRANDING:-0}" -eq 1 ]] && echo ACTIVÉ || echo désactivé)"
+    echo "wallpaper (fond d'écran par défaut) : $([[ "${FEATURE_WALLPAPER:-0}" -eq 1 ]] && echo ACTIVÉ || echo désactivé)"
+    echo "installer_background (fond assistant Setup) : $([[ "${FEATURE_INSTALLER_BACKGROUND:-0}" -eq 1 ]] && echo ACTIVÉ || echo désactivé)"
+    echo "autounattend (compte local + saut d'écrans) : $([[ "${FEATURE_AUTOUNATTEND:-0}" -eq 1 ]] && echo "ACTIVÉ (comportement au boot UNCONFIRMED)" || echo désactivé)"
     echo "theme (transparence + accent, variante ${THEME_VARIANT:-dark}) : $([[ "${FEATURE_THEME:-0}" -eq 1 ]] && echo ACTIVÉ || echo désactivé)"
     echo "privacy_performance (télémétrie/Copilot/etc.) : $([[ "${FEATURE_PRIVACY_PERFORMANCE:-0}" -eq 1 ]] && echo ACTIVÉ || echo désactivé)"
-    echo "taskbar_floating_pill_experimental           : $([[ "${FEATURE_TASKBAR_EXPERIMENTAL:-0}" -eq 1 ]] && echo "ACTIVÉ (EXPERIMENTAL/UNTESTED)" || echo désactivé)"
+    echo "taskbar_floating_pill_experimental : $([[ "${FEATURE_TASKBAR_EXPERIMENTAL:-0}" -eq 1 ]] && echo "ACTIVÉ (EXPERIMENTAL/UNTESTED)" || echo désactivé)"
     echo ""
     echo "--- Résultat ---"
-    echo "ISO générée    : ${OUT_ISO:-N/A}"
-    echo "Taille ISO     : ${out_size_mo}"
-    echo "SHA-256 ISO    : ${OUT_SHA256:-N/A}"
+    echo "ISO générée : ${OUT_ISO:-N/A}"
+    echo "Taille ISO : ${out_size_mo}"
+    echo "SHA-256 ISO : ${OUT_SHA256:-N/A}"
     echo ""
     echo "--- Étapes du pipeline ---"
     printf '%s\n' "${REPORT_LINES[@]}"
@@ -205,7 +205,7 @@ cleanup_on_exit() {
   if [[ -n "${REPORT_FILE:-}" ]]; then
     write_report "$REPORT_FILE" || true
     if [[ -n "${OUT_DIR:-}" ]]; then
-      cp -f "$REPORT_FILE" "$OUT_DIR/FuraxWindows12-Beta-x64.rapport.txt" 2>/dev/null || true
+      cp -f "$REPORT_FILE" "$OUT_DIR/Windows12-Beta-x64.rapport.txt" 2>/dev/null || true
     fi
   fi
 

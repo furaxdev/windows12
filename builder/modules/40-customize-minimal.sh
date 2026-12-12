@@ -10,18 +10,18 @@ module_40_customize_minimal() {
   log_step "40-customize-minimal : preuve de mécanisme (fichier marqueur + 1 valeur de registre)"
 
   if [[ "${DRY_RUN:-0}" -eq 1 ]]; then
-    log_info "(dry-run) écrirait $MOUNT_DIR/Furax-Windows-12-Beta.txt"
-    log_info "(dry-run) écrirait HKLM\\SOFTWARE\\Furax\\BuildInfo\\ProjectName si SOFTWARE hive présente"
+    log_info "(dry-run) écrirait $MOUNT_DIR/Windows-12-Beta.txt"
+    log_info "(dry-run) écrirait HKLM\\SOFTWARE\\\\BuildInfo\\ProjectName si SOFTWARE hive présente"
     report_step "40-customize-minimal" "DRY-RUN"
     return 0
   fi
 
   # --- 1) Fichier marqueur (preuve d'écriture offline dans l'image montée) ---
-  local marker="$MOUNT_DIR/Furax-Windows-12-Beta.txt"
+  local marker="$MOUNT_DIR/Windows-12-Beta.txt"
   {
-    echo "Furax Windows 12 Beta — build de test (Phase 2 : builder minimal)"
+    echo "Windows 12 Beta — build de test (Phase 2 : builder minimal)"
     echo "Généré le : $(_log_ts)"
-    echo "Profil     : ${PROFILE:-N/A}"
+    echo "Profil : ${PROFILE:-N/A}"
     echo "Ceci est une preuve que le pipeline peut écrire dans l'image WIM montée offline."
     echo "Aucune personnalisation UI n'est appliquée à ce stade."
   } > "$marker"
@@ -48,9 +48,9 @@ module_40_customize_minimal() {
 
   log_info "Écriture d'une valeur de test dans la ruche SOFTWARE via hivex..."
   if ${HIVEX_PYTHON:-/usr/bin/python3.12} "$BUILDER_DIR/tools/hivex_set_value.py" \
-      "$software_hive" "Microsoft" "FuraxWindows12Beta" "string" "phase2-proof-of-mechanism" \
+      "$software_hive" "Microsoft" "Windows12Beta" "string" "phase2-proof-of-mechanism" \
       >>"$LOG_FILE" 2>&1; then
-    log_info "Valeur de registre écrite avec succès (HKLM\\SOFTWARE\\Microsoft\\FuraxWindows12Beta)."
+    log_info "Valeur de registre écrite avec succès (HKLM\\SOFTWARE\\Microsoft\\Windows12Beta)."
     report_step "40-customize-minimal" "OK" "fichier marqueur + valeur registre"
   else
     log_warn "Échec de l'écriture registre (voir $LOG_FILE) — le fichier marqueur reste appliqué. Étape marquée PARTIAL, pas OK."

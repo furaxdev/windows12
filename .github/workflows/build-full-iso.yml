@@ -17,10 +17,10 @@ name: Build complet ISO (self-hosted uniquement)
 # SHA-256) sont remontés comme artifacts GitHub.
 #
 # Prérequis sur le runner self-hosted (à installer une fois, voir docs/BUILD.md) :
-#   wimlib-imagex (wimtools), xorriso, 7z (p7zip-full), bsdtar (libarchive-tools),
-#   qemu-system-x86_64 + qemu-img (qemu-system-x86 + qemu-utils), python3.12 + module hivex,
-#   .NET 8 SDK (pour apps/furax-taskbar et apps/furax-setup-wizard), exécution en root
-#   (montage WIM + édition de registre offline le nécessitent).
+# wimlib-imagex (wimtools), xorriso, 7z (p7zip-full), bsdtar (libarchive-tools),
+# qemu-system-x86_64 + qemu-img (qemu-system-x86 + qemu-utils), python3.12 + module hivex,
+# .NET 8 SDK (pour apps/taskbar et apps/setup-wizard), exécution en root
+# (montage WIM + édition de registre offline le nécessitent).
 #
 # Pour enregistrer le runner : Settings > Actions > Runners > New self-hosted runner sur ce
 # dépôt, avec le label "furax-windows12-builder" (voir `runs-on` ci-dessous) — labellisé
@@ -41,7 +41,7 @@ on:
       out_name:
         description: "Nom du fichier ISO de sortie"
         required: false
-        default: "FuraxWindows12-Beta-x64-COMPLETE.iso"
+        default: "Windows12-Beta-x64-COMPLETE.iso"
         type: string
       clean_old_outputs:
         description: "Nettoyer les anciens ISOs/rapports/logs de build/_out avant de démarrer"
@@ -136,7 +136,7 @@ jobs:
         if: always()
         run: |
           {
-            echo "## Build Furax Windows 12 — résumé"
+            echo "## Build Windows 12 — résumé"
             echo ""
             echo "- Profil : \`${{ inputs.profile }}\`"
             echo "- ISO source (runner, jamais uploadée) : \`${{ inputs.iso_path }}\`"
@@ -145,7 +145,7 @@ jobs:
               sha=$(sha256sum "build/_out/${{ inputs.out_name }}" | awk '{print $1}')
               echo "- ISO générée : \`build/_out/${{ inputs.out_name }}\` (${size_mo} Mo), reste sur ce runner (jamais uploadée vers GitHub)"
               echo "- SHA-256 : \`$sha\`"
-              echo "$sha  ${{ inputs.out_name }}" > "build/_out/${{ inputs.out_name }}.sha256"
+              echo "$sha ${{ inputs.out_name }}" > "build/_out/${{ inputs.out_name }}.sha256"
             else
               echo "- ⚠️ Aucune ISO générée (build échoué ou interrompu, voir les logs ci-dessus)."
             fi

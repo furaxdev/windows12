@@ -5,8 +5,8 @@
 # ⚠️ Ce script ne détruit JAMAIS un disque existant sans confirmation explicite.
 #
 # Usage:
-#   ./vm/test-vm.sh --iso <chemin.iso> [--disk <chemin.qcow2>] [--disk-size 64G]
-#                    [--ram 4096] [--cpus 2] [--boot-only-check [--timeout 120]]
+# ./vm/test-vm.sh --iso <chemin.iso> [--disk <chemin.qcow2>] [--disk-size 64G]
+# [--ram 4096] [--cpus 2] [--boot-only-check [--timeout 120]]
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -24,29 +24,29 @@ VNC_WEBSOCKET_PORT=""
 
 usage() {
   cat <<EOF
-vm/test-vm.sh — VM de test QEMU/KVM (UEFI/OVMF) pour Furax Windows 12 Beta
+vm/test-vm.sh — VM de test QEMU/KVM (UEFI/OVMF) pour Windows 12 Beta
 
 Usage: $0 --iso <chemin.iso> [options]
 
 Options:
-  --iso <chemin>         ISO à démarrer (obligatoire)
-  --disk <chemin>        Disque virtuel qcow2 (défaut : $DISK_PATH)
-  --disk-size <taille>   Taille du disque si créé (défaut : $DISK_SIZE)
-  --ram <Mo>             RAM allouée à la VM (défaut : $RAM_MB)
-  --cpus <n>             vCPUs (défaut : $CPUS)
-  --boot-only-check      Ne pas ouvrir de fenêtre graphique interactive : démarre en mode
+  --iso <chemin> ISO à démarrer (obligatoire)
+  --disk <chemin> Disque virtuel qcow2 (défaut : $DISK_PATH)
+  --disk-size <taille> Taille du disque si créé (défaut : $DISK_SIZE)
+  --ram <Mo> RAM allouée à la VM (défaut : $RAM_MB)
+  --cpus <n> vCPUs (défaut : $CPUS)
+  --boot-only-check Ne pas ouvrir de fenêtre graphique interactive : démarre en mode
                           "-display none -serial stdio", surveille la sortie série pendant
                           --timeout secondes puis arrête la VM. C'est un test STRUCTUREL
                           (l'ISO amorce-t-elle sans erreur immédiate), PAS une validation
                           complète d'installation Windows.
-  --timeout <secondes>   Durée du test en mode --boot-only-check (défaut : $TIMEOUT)
+  --timeout <secondes> Durée du test en mode --boot-only-check (défaut : $TIMEOUT)
   --vnc-websocket <port> Pas de fenêtre graphique locale : expose l'écran de la VM en VNC
                           sur un port WebSocket local (ex. 5959), consultable depuis un
                           navigateur via un client noVNC (voir vm/web-viewer/ et
                           docs/REMOTE_VIEWER.md). Le port n'est PAS exposé sur Internet par
                           ce script — pour un accès distant (ex. depuis ton téléphone), il
                           faut toi-même l'exposer via un tunnel (ngrok, Cloudflare Tunnel...).
-  -h, --help             Affiche cette aide
+  -h, --help Affiche cette aide
 
 ⚠️ Ce script ne supprime ni ne réinitialise JAMAIS un disque existant sans confirmation
    explicite tapée au clavier.
@@ -146,7 +146,7 @@ QEMU_ARGS=(
 if [[ "$BOOT_ONLY_CHECK" -eq 1 ]]; then
   echo "Mode --boot-only-check : démarrage sans affichage graphique, surveillance ${TIMEOUT}s de la sortie série."
   echo "⚠️ Ceci vérifie uniquement que la VM démarre sans erreur immédiate (firmware/CDROM lus)."
-  echo "   Ce n'est PAS une validation d'installation Windows complète ni un smoke-test de shell."
+  echo " Ce n'est PAS une validation d'installation Windows complète ni un smoke-test de shell."
   SERIAL_LOG="$VM_STATE_DIR/boot-check-$(date +%Y%m%d-%H%M%S).log"
   timeout "$TIMEOUT" qemu-system-x86_64 "${QEMU_ARGS[@]}" -display none -serial "file:$SERIAL_LOG" -monitor none \
     || echo "(fin du test après ${TIMEOUT}s ou arrêt de la VM — voir $SERIAL_LOG)"
@@ -158,7 +158,7 @@ if [[ -n "$VNC_WEBSOCKET_PORT" ]]; then
   echo "Mode --vnc-websocket : écran de la VM exposé en VNC/WebSocket sur 127.0.0.1:$VNC_WEBSOCKET_PORT"
   echo "Connecte un client noVNC dessus (voir vm/web-viewer/ + docs/REMOTE_VIEWER.md)."
   echo "⚠️ Ce port n'écoute que sur cette machine — pour y accéder depuis ton téléphone,"
-  echo "   expose-le toi-même via un tunnel (ngrok http $VNC_WEBSOCKET_PORT, ou équivalent)."
+  echo " expose-le toi-même via un tunnel (ngrok http $VNC_WEBSOCKET_PORT, ou équivalent)."
   echo "Ferme avec Ctrl+C pour arrêter la VM."
   exec qemu-system-x86_64 "${QEMU_ARGS[@]}" -display none -vga virtio -vnc ":0,websocket=$VNC_WEBSOCKET_PORT"
 fi

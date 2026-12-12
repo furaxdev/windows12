@@ -85,7 +85,7 @@ def main():
         )
         print("Noms d'édition réellement présents dans ce WIM :", file=sys.stderr)
         for name in available_names:
-            print(f"  - {name}", file=sys.stderr)
+            print(f" - {name}", file=sys.stderr)
         return 1
 
     for edition, index in results:

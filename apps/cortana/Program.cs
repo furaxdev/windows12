@@ -7,12 +7,12 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
-using FuraxCortana.Native;
+using Cortana.Native;
 
-namespace FuraxCortana;
+namespace Cortana;
 
 /// <summary>
-/// "Furax Cortana" — assistant local, inspiré de Cortana (Windows 10), 100% offline : tout
+/// "Cortana" — assistant local, inspiré de Cortana (Windows 10), 100% offline : tout
 /// tourne sur la machine via un petit LLM local (llama.cpp/LLamaSharp, voir LocalModel.cs),
 /// jamais un appel réseau. Peut proposer d'exécuter des commandes/d'agir sur l'écran (voir
 /// ActionProtocol.cs), mais JAMAIS sans confirmation explicite de l'utilisateur pour chaque
@@ -83,7 +83,7 @@ public static class Program
 
         var title = new TextBlock
         {
-            Text = "Furax Cortana — assistant local (hors-ligne)",
+            Text = "Cortana — assistant local (hors-ligne)",
             FontSize = 16,
             FontWeight = FontWeights.SemiBold,
             Foreground = Brushes.White,
@@ -165,7 +165,7 @@ public static class Program
             ShowInTaskbar = false,
             WindowStartupLocation = WindowStartupLocation.CenterScreen,
             Visibility = Visibility.Hidden,
-            Title = "Furax Cortana",
+            Title = "Cortana",
         };
         return window;
     }
@@ -207,7 +207,7 @@ public static class Program
             var modelPath = LocalModel.FindModelFile();
             if (modelPath is null)
             {
-                SetStatus("Aucun modèle trouvé dans %LOCALAPPDATA%\\FuraxCortana\\models\\*.gguf — " +
+                SetStatus("Aucun modèle trouvé dans %LOCALAPPDATA%\\Cortana\\models\\*.gguf — " +
                           "dépose un modèle GGUF (ex. Qwen2.5-0.5B-Instruct, licence Apache-2.0) dans ce " +
                           "dossier puis relance l'appli. Aucun téléchargement automatique, jamais.");
                 return;
@@ -363,7 +363,7 @@ public static class Program
         _input.Text = "";
         AddBubble("Toi", userText);
 
-        var prompt = $"Tu es Furax Cortana, un assistant Windows local et francophone, " +
+        var prompt = $"Tu es Cortana, un assistant Windows local et francophone, " +
                      $"utile et concis.{ActionProtocol.SystemPromptSuffix}\n\nUtilisateur : {userText}\nAssistant :";
 
         var sb = new StringBuilder();
@@ -375,7 +375,7 @@ public static class Program
         var (displayText, actions) = ActionProtocol.Parse(sb.ToString());
         if (!string.IsNullOrWhiteSpace(displayText))
         {
-            AddBubble("Furax Cortana", displayText);
+            AddBubble("Cortana", displayText);
         }
         foreach (var action in actions)
         {

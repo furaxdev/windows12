@@ -1,5 +1,5 @@
 ═══════════════════════════════════════════════════════════
-  Furax Windows 12 Beta — Lanceur VM one-click (Windows PC)
+  Windows 12 Beta — Lanceur VM one-click (Windows PC)
 ═══════════════════════════════════════════════════════════
 
 PRÉREQUIS (à faire une seule fois) :
@@ -14,7 +14,7 @@ PRÉREQUIS (à faire une seule fois) :
      → crée un compte gratuit sur ngrok.com
      → lance une fois : ngrok authtoken <ton-token>
 
-  3. Mets FuraxWindows12-Beta-x64.iso dans le même dossier que
+  3. Mets Windows12-Beta-x64.iso dans le même dossier que
      launch-viewer.ps1 (ou passe le chemin en paramètre).
 
 UTILISATION :
@@ -29,9 +29,9 @@ UTILISATION :
 
 PARAMÈTRES OPTIONNELS :
 
-  .\launch-viewer.ps1 -Iso "C:\ISOs\FuraxWindows12-Beta-x64.iso"
+  .\launch-viewer.ps1 -Iso "C:\ISOs\Windows12-Beta-x64.iso"
   .\launch-viewer.ps1 -Ram 8192 -Cores 4
-  .\launch-viewer.ps1 -OpenBrowser $false   (ne pas ouvrir le navigateur auto)
+  .\launch-viewer.ps1 -OpenBrowser $false (ne pas ouvrir le navigateur auto)
 
 CE QUE ÇA FAIT AUTOMATIQUEMENT :
 

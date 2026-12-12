@@ -23,11 +23,11 @@
 #
 # Exclusions dures (jamais levées, même en mode agressif) :
 # - Registre (SOFTWARE/SYSTEM/...) : les occurrences trouvées dans SOFTWARE sont des
-#   identifiants de paquets Windows Update/CBS ("Windows11.0-KB...), pas du texte affiché.
-#   Les modifier casserait la correspondance avec le catalogue Microsoft. Vérifié par
-#   inspection réelle du contenu (pas supposé) lors du premier run du labo.
+# identifiants de paquets Windows Update/CBS ("Windows11.0-KB...), pas du texte affiché.
+# Les modifier casserait la correspondance avec le catalogue Microsoft. Vérifié par
+# inspection réelle du contenu (pas supposé) lors du premier run du labo.
 # - Chaîne de boot (bootmgr/winload/BCD/EFI) : aucune méthode de restauration disponible
-#   dans cet environnement si ça casse.
+# dans cet environnement si ça casse.
 
 module_48c_aggressive_debrand() {
   log_step "48c-aggressive-debrand : suppression des mentions \"Windows 11\" (EXPERIMENTAL, risques assumés)"

@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using LLama;
 using LLama.Common;
 
-namespace FuraxCortana;
+namespace Cortana;
 
 /// <summary>Enveloppe LLamaSharp (llama.cpp, MIT) pour l'inférence 100% locale — AUCUN appel
 /// réseau n'est fait par ce fichier ni par la bibliothèque sous-jacente une fois le modèle
@@ -37,14 +37,14 @@ internal sealed class LocalModel : IDisposable
         _executor = executor;
     }
 
-    /// <summary>Cherche un .gguf dans %LOCALAPPDATA%\FuraxCortana\models — jamais de
+    /// <summary>Cherche un .gguf dans %LOCALAPPDATA%\Cortana\models — jamais de
     /// téléchargement, jamais de chemin réseau. Retourne null si rien n'est trouvé (l'appelant
     /// doit alors afficher un message clair à l'utilisateur, pas planter).</summary>
     internal static string? FindModelFile()
     {
         var dir = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "FuraxCortana", "models");
+            "Cortana", "models");
         if (!Directory.Exists(dir))
         {
             return null;

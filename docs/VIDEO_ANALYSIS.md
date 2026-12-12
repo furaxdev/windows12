@@ -90,7 +90,7 @@ Chaque entrée suit le format demandé (Nom / Description / Différence avec Win
    État : `PLANNED`.
 
 2. **Nom : Écran "About Windows" avec build factice**
-   Faisabilité : `CONCEPT ONLY` pour le numéro de build réel (immuable, généré par le système) — on peut au mieux personnaliser le logo/texte du dialogue si on recompile la ressource (`ExplorerFrame.dll`/`SystemPropertiesComputerName` selon la version), ce qui touche à un binaire système signé → risqué et fragile. Alternative réaliste : ne pas y toucher, ou fournir un raccourci "About Furax Windows 12" custom séparé plutôt que de patcher le vrai dialogue.
+   Faisabilité : `CONCEPT ONLY` pour le numéro de build réel (immuable, généré par le système) — on peut au mieux personnaliser le logo/texte du dialogue si on recompile la ressource (`ExplorerFrame.dll`/`SystemPropertiesComputerName` selon la version), ce qui touche à un binaire système signé → risqué et fragile. Alternative réaliste : ne pas y toucher, ou fournir un raccourci "About Windows 12" custom séparé plutôt que de patcher le vrai dialogue.
    État : `CONCEPT ONLY` (alternative : app "About" maison).
 
 ### 🎬 Setup / OOBE
@@ -163,7 +163,7 @@ Chaque entrée suit le format demandé (Nom / Description / Différence avec Win
 13. **Nom : Fonction "Tags" avec puces de couleur dans le panneau latéral**
     Différence : fonctionnalité absente de l'Explorateur Win11 stock (existe dans macOS Finder, pas Windows).
     Faisabilité : Difficile — nécessiterait soit une extension shell (Shell Extension DLL) ajoutant une colonne de métadonnées + UI dans le panneau de navigation, soit un explorateur de fichiers tiers complet.
-    Implémentation envisagée : `CONCEPT ONLY` pour une intégration native au vrai Explorateur (pas d'API publique simple pour ça côté panneau de navigation). Alternative : application "Furax Tags" tierce indépendante (gestionnaire de tags via NTFS Extended Attributes ou fichier d'index), sans prétendre l'intégrer visuellement dans `explorer.exe`.
+    Implémentation envisagée : `CONCEPT ONLY` pour une intégration native au vrai Explorateur (pas d'API publique simple pour ça côté panneau de navigation). Alternative : application "Tags" tierce indépendante (gestionnaire de tags via NTFS Extended Attributes ou fichier d'index), sans prétendre l'intégrer visuellement dans `explorer.exe`.
     État : `CONCEPT ONLY` (intégration native) / `PLANNED` (app séparée).
 
 14. **Nom : Toast de notification (éjection USB) en haut à droite au lieu de bas à droite**

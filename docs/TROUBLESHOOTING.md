@@ -45,7 +45,7 @@ Puis vérifie qu'aucun mount ne subsiste avec `mount | grep wimlib` ou `mountpoi
 ### `BdsDxe: failed to start ... "UEFI QEMU DVD-ROM" : Time out` dans `vm/test-vm.sh --boot-only-check`
 
 **Testé et confirmé (05/09/2026) dans l'environnement de développement sandbox de ce projet :** ce timeout apparaît de façon identique en démarrant :
-1. l'ISO Furax Windows 12 Beta générée par le pipeline, ET
+1. l'ISO Windows 12 Beta générée par le pipeline, ET
 2. l'ISO Windows 11 25H2 **officielle Microsoft non modifiée**, telle quelle.
 
 Le fait que le problème soit identique sur l'ISO d'origine intacte prouve qu'il ne s'agit **pas** d'un défaut introduit par la reconstruction (`60-build-iso.sh`) — c'est une limite de l'environnement de test : `kvm-ok` y rapporte l'absence d'extensions KVM (pas de virtualisation imbriquée), donc QEMU tourne en émulation logicielle pure (TCG). Le firmware OVMF a son propre timeout interne pour la lecture du premier bloc de boot sur le lecteur CD-ROM émulé ; sous TCG, cette lecture sur une image de ~8 Go est visiblement trop lente pour passer sous ce timeout, quel que soit le `--timeout` (externe) passé au script.

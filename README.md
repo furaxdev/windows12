@@ -1,8 +1,8 @@
-# Furax Windows 12 Beta 🚀
+# Windows 12 Beta 🚀
 
 **Statut du projet : Phase 1 — Analyse** (voir `docs/` — aucune modification d'ISO n'a encore été effectuée).
 
-Furax Windows 12 Beta est un projet expérimental qui vise à reproduire, de façon aussi fidèle que raisonnablement possible, l'expérience visuelle et fonctionnelle présentée dans une vidéo concept "Windows 12.1", **par-dessus une image Windows 11 25H2 officielle et légalement possédée par l'utilisateur**.
+Windows 12 Beta est un projet expérimental qui vise à reproduire, de façon aussi fidèle que raisonnablement possible, l'expérience visuelle et fonctionnelle présentée dans une vidéo concept "Windows 12.1", **par-dessus une image Windows 11 25H2 officielle et légalement possédée par l'utilisateur**.
 
 Ce n'est **pas** un fork du noyau Windows, **pas** un contournement d'activation/licence, et **pas** un outil de piratage. C'est un pipeline de *customisation offline* (registre, policies, assets, applications tierces) appliqué à une ISO Windows 11 que tu fournis toi-même.
 

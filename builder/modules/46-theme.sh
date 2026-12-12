@@ -6,31 +6,31 @@
 # Variante contrôlée par $THEME_VARIANT ("dark" par défaut, ou "light" — backlog #92) :
 # seuls AppsUseLightTheme/SystemUsesLightTheme changent de valeur, tout le reste
 # (transparence, accent, icônes centrées) est identique dans les deux variantes — c'est
-# la même identité visuelle Furax, juste plus ou moins sombre.
+# la même identité visuelle, juste plus ou moins sombre.
 #
 # Clés utilisées, toutes sous Users/Default/NTUSER.DAT (profil par défaut -> hérité par
 # tout nouveau compte créé à l'OOBE) :
 #
 # Software\Microsoft\Windows\CurrentVersion\Themes\Personalize
-#   AppsUseLightTheme    = 0 (dark) ou 1 (light)
-#   SystemUsesLightTheme = 0 (dark) ou 1 (light)  -- barre des tâches/Démarrer
-#   EnableTransparency   = 1   (effets de transparence/flou, Acrylic/Mica)
-#   ColorPrevalence      = 1   (la couleur d'accentuation apparaît sur la barre des
-#                                tâches/Démarrer/barres de titre - désactivé par défaut
-#                                sous Windows 11, c'est ce réglage qui rapproche le plus
-#                                visuellement de la barre des tâches colorée de la vidéo)
+# AppsUseLightTheme = 0 (dark) ou 1 (light)
+# SystemUsesLightTheme = 0 (dark) ou 1 (light) -- barre des tâches/Démarrer
+# EnableTransparency = 1 (effets de transparence/flou, Acrylic/Mica)
+# ColorPrevalence = 1 (la couleur d'accentuation apparaît sur la barre des
+# tâches/Démarrer/barres de titre - désactivé par défaut
+# sous Windows 11, c'est ce réglage qui rapproche le plus
+# visuellement de la barre des tâches colorée de la vidéo)
 #
 # Control Panel\Desktop
-#   AutoColorization = 1  (la couleur d'accentuation est dérivée automatiquement du fond
-#                           d'écran - déjà le comportement par défaut de Windows 11, mais
-#                           réglé explicitement ici. Comme notre fond d'écran, voir module
-#                           45, est déjà dans les tons magenta/bleu de la vidéo, Windows
-#                           calcule lui-même un accent cohérent - on évite ainsi de deviner
-#                           un format de DWORD ARGB propriétaire pour forcer une couleur
-#                           manuelle, ce qu'on ne maîtrise pas avec certitude)
+# AutoColorization = 1 (la couleur d'accentuation est dérivée automatiquement du fond
+# d'écran - déjà le comportement par défaut de Windows 11, mais
+# réglé explicitement ici. Comme notre fond d'écran, voir module
+# 45, est déjà dans les tons magenta/bleu de la vidéo, Windows
+# calcule lui-même un accent cohérent - on évite ainsi de deviner
+# un format de DWORD ARGB propriétaire pour forcer une couleur
+# manuelle, ce qu'on ne maîtrise pas avec certitude)
 #
 # Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced
-#   TaskbarAl = 1  (icônes centrées - déjà le défaut Windows 11, réglé explicitement)
+# TaskbarAl = 1 (icônes centrées - déjà le défaut Windows 11, réglé explicitement)
 #
 # ⚠️ Backlog #70 (Windows Spotlight sur l'écran de verrouillage) INTENTIONNELLEMENT PAS
 # implémenté ici : vérifié par extraction directe de NTUSER.DAT depuis une vraie ISO

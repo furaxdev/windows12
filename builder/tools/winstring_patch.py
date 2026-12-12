@@ -179,15 +179,15 @@ def main():
 
     with open(args.report, "w", encoding="utf-8") as r:
         r.write("=" * 70 + "\n")
-        r.write(f"Furax Windows 12 Beta — Patch \"Windows 11\"->\"Windows 12\" "
+        r.write(f"Windows 12 Beta — Patch \"Windows 11\"->\"Windows 12\" "
                 f"({'APPLIQUÉ' if args.apply else 'DRY-RUN, rien modifié'})\n")
         r.write("=" * 70 + "\n\n")
-        r.write(f"Fichiers patchés                         : {len(patched)}\n")
-        r.write(f"Fichiers exclus (chaîne de boot)          : {len(skipped_boot)}\n")
-        r.write(f"Fichiers registre (NON patchés ici)        : {len(skipped_registry)}\n")
-        r.write(f"Fichiers exclus (catégorie non demandée)  : {len(skipped_category)}\n")
-        r.write(f"Fichiers sans changement après relecture  : {len(skipped_no_change)}\n")
-        r.write(f"Erreurs                                    : {len(errors)}\n\n")
+        r.write(f"Fichiers patchés : {len(patched)}\n")
+        r.write(f"Fichiers exclus (chaîne de boot) : {len(skipped_boot)}\n")
+        r.write(f"Fichiers registre (NON patchés ici) : {len(skipped_registry)}\n")
+        r.write(f"Fichiers exclus (catégorie non demandée) : {len(skipped_category)}\n")
+        r.write(f"Fichiers sans changement après relecture : {len(skipped_no_change)}\n")
+        r.write(f"Erreurs : {len(errors)}\n\n")
 
         total_sig_present = sum(1 for p in patched if p["authenticode_signature_before"] == "present")
         r.write(f"Parmi les fichiers patchés, signature Authenticode PRÉSENTE avant patch "
@@ -196,23 +196,23 @@ def main():
         if skipped_boot:
             r.write("--- Fichiers chaîne de boot, volontairement intacts (aucune méthode de restauration) ---\n")
             for p in skipped_boot[:50]:
-                r.write(f"  {p}\n")
+                r.write(f" {p}\n")
             if len(skipped_boot) > 50:
-                r.write(f"  ... et {len(skipped_boot) - 50} autre(s)\n")
+                r.write(f" ... et {len(skipped_boot) - 50} autre(s)\n")
             r.write("\n")
 
         if skipped_registry:
             r.write("--- Fichiers de registre détectés, À TRAITER SÉPARÉMENT via hivex (pas par ce script) ---\n")
             for p in skipped_registry[:50]:
-                r.write(f"  {p}\n")
+                r.write(f" {p}\n")
             if len(skipped_registry) > 50:
-                r.write(f"  ... et {len(skipped_registry) - 50} autre(s)\n")
+                r.write(f" ... et {len(skipped_registry) - 50} autre(s)\n")
             r.write("\n")
 
         if errors:
             r.write("--- Erreurs ---\n")
             for e in errors[:50]:
-                r.write(f"  {e['path']} : {e['error']}\n")
+                r.write(f" {e['path']} : {e['error']}\n")
             r.write("\n")
 
         r.write("--- Détail des fichiers patchés (triés par catégorie) ---\n")
@@ -223,9 +223,9 @@ def main():
             r.write(f"\n[{cat}] ({len(cat_entries)} fichier(s))\n")
             for p in cat_entries[:200]:
                 sig_note = " [SIGNATURE INVALIDÉE]" if p["authenticode_signature_before"] == "present" else ""
-                r.write(f"  {p['path']} ({p['replacements_applied']} remplacement(s)){sig_note}\n")
+                r.write(f" {p['path']} ({p['replacements_applied']} remplacement(s)){sig_note}\n")
             if len(cat_entries) > 200:
-                r.write(f"  ... et {len(cat_entries) - 200} autre(s)\n")
+                r.write(f" ... et {len(cat_entries) - 200} autre(s)\n")
 
     print(f"{'Appliqué' if args.apply else 'Dry-run'} : {len(patched)} fichier(s) patché(s), "
           f"{len(skipped_boot)} exclus (boot), {len(skipped_registry)} registre (séparé), "

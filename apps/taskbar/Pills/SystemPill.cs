@@ -5,9 +5,9 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
-using FuraxTaskbar.Native;
+using Taskbar.Native;
 
-namespace FuraxTaskbar.Pills;
+namespace Taskbar.Pills;
 
 /// <summary>
 /// Pilule système : clavier/volume/wifi (icônes statiques qui ouvrent les VRAIS
@@ -30,7 +30,7 @@ public sealed class SystemPill : PillWindow
         row.Children.Add(IconOnly(Icons.Volume(), "Volume"));
         row.Children.Add(IconOnly(Icons.Wifi(), "Réseau"));
 
-        _clockText = Controls.Text(DateTime.Now.ToString("MMM d   HH:mm"));
+        _clockText = Controls.Text(DateTime.Now.ToString("MMM d HH:mm"));
         var clockButton = new Button
         {
             Content = _clockText,
@@ -54,7 +54,7 @@ public sealed class SystemPill : PillWindow
         Content = Controls.PillChrome(row);
 
         _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(15) };
-        _timer.Tick += (_, _) => _clockText.Text = DateTime.Now.ToString("MMM d   HH:mm");
+        _timer.Tick += (_, _) => _clockText.Text = DateTime.Now.ToString("MMM d HH:mm");
         _timer.Start();
         Closed += (_, _) => _timer.Stop();
     }

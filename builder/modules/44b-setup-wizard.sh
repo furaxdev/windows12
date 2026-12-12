@@ -5,32 +5,32 @@
 #
 # ⚠️ EXPERIMENTAL, désactivé par défaut dans tous les profils. Demande explicite de
 # l'utilisateur (FuraxDev, 26/09/2026) : "l'UI, pas l'exe système" — cette app est
-# UNIQUEMENT une fenêtre de bienvenue (apps/furax-setup-wizard/). Elle ne partitionne
+# UNIQUEMENT une fenêtre de bienvenue (apps/setup-wizard/). Elle ne partitionne
 # rien, ne formate rien, n'installe rien : le vrai moteur d'installation reste
 # intégralement celui de Microsoft (X:\sources\setup.exe, jamais modifié ni remplacé).
 #
 # Mécanisme d'accroche :
 # - HKLM\SYSTEM\Setup\CmdLine dans boot.wim (index 2) vaut déjà "winpeshl.exe" sur l'ISO
-#   officielle (vérifié par hivexget, 26/09/2026) — c'est winpeshl.exe qui décide quoi
-#   lancer au boot WinPE, en lisant Windows\System32\winpeshl.ini.
+# officielle (vérifié par hivexget, 26/09/2026) — c'est winpeshl.exe qui décide quoi
+# lancer au boot WinPE, en lisant Windows\System32\winpeshl.ini.
 # - Vérifié par recherche exhaustive dans boot.wim (26/09/2026) : AUCUN winpeshl.ini
-#   n'existe sur l'ISO stock. Plutôt que de deviner le comportement de repli implicite de
-#   winpeshl.exe sans ini (incertain, non documenté précisément pour ce cas), ce module en
-#   dépose un explicite, entièrement sous notre contrôle.
+# n'existe sur l'ISO stock. Plutôt que de deviner le comportement de repli implicite de
+# winpeshl.exe sans ini (incertain, non documenté précisément pour ce cas), ce module en
+# dépose un explicite, entièrement sous notre contrôle.
 # - Contenu déposé :
-#     [LaunchApps]
-#     wpeinit.exe
-#     %SYSTEMDRIVE%\FuraxSetup\FuraxSetupWizard.exe
-#     %SYSTEMDRIVE%\sources\setup.exe
-#   wpeinit.exe en premier (identique à startnet.cmd d'origine — initialise réseau/PnP,
-#   ne JAMAIS sauter cette étape). winpeshl.exe lance les entrées de [LaunchApps] en
-#   SÉQUENCE (chacune doit se terminer avant la suivante, comportement par défaut
-#   documenté) — c'est le filet de sécurité : que notre app plante, ne s'affiche pas
-#   (WinPE peut manquer de composants de composition dont WPF dépend — risque assumé,
-#   documenté dans apps/furax-setup-wizard/Program.cs), ou que l'utilisateur ferme la
-#   fenêtre, l'entrée suivante (le vrai setup.exe) démarre quand même automatiquement.
-#   Notre app elle-même ne lance JAMAIS setup.exe — elle se contente d'exister puis de se
-#   terminer sur clic ; winpeshl.ini gère tout l'enchaînement.
+# [LaunchApps]
+# wpeinit.exe
+# %SYSTEMDRIVE%\Setup\SetupWizard.exe
+# %SYSTEMDRIVE%\sources\setup.exe
+# wpeinit.exe en premier (identique à startnet.cmd d'origine — initialise réseau/PnP,
+# ne JAMAIS sauter cette étape). winpeshl.exe lance les entrées de [LaunchApps] en
+# SÉQUENCE (chacune doit se terminer avant la suivante, comportement par défaut
+# documenté) — c'est le filet de sécurité : que notre app plante, ne s'affiche pas
+# (WinPE peut manquer de composants de composition dont WPF dépend — risque assumé,
+# documenté dans apps/setup-wizard/Program.cs), ou que l'utilisateur ferme la
+# fenêtre, l'entrée suivante (le vrai setup.exe) démarre quand même automatiquement.
+# Notre app elle-même ne lance JAMAIS setup.exe — elle se contente d'exister puis de se
+# terminer sur clic ; winpeshl.ini gère tout l'enchaînement.
 #
 # ⚠️ Honnêteté : la COMPILATION est vérifiable ici (dotnet publish réussit ou échoue) et
 # le DÉPÔT dans le WIM est vérifiable par extraction directe. Le RENDU RÉEL au boot
@@ -41,7 +41,7 @@
 module_44b_setup_wizard() {
   log_step "44b-setup-wizard : compilation + dépôt de l'écran d'accueil maison avant Setup (EXPERIMENTAL)"
 
-  local app_src_dir="$PROJECT_ROOT/apps/furax-setup-wizard"
+  local app_src_dir="$PROJECT_ROOT/apps/setup-wizard"
   local boot_wim="$EXTRACT_DIR/sources/boot.wim"
   local setup_index=2
   local boot_mount="$WORK_DIR/mount-boot-wizard"
@@ -75,7 +75,7 @@ module_44b_setup_wizard() {
     fi
   done
   if [[ -z "$dotnet_bin" ]]; then
-    log_warn ".NET SDK introuvable — impossible de compiler apps/furax-setup-wizard. Étape SKIPPED."
+    log_warn ".NET SDK introuvable — impossible de compiler apps/setup-wizard. Étape SKIPPED."
     report_step "44b-setup-wizard" "SKIPPED" ".NET SDK indisponible"
     return 0
   fi
@@ -83,18 +83,18 @@ module_44b_setup_wizard() {
 
   log_info "Compilation de l'écran d'accueil Setup (dotnet publish -r win-x64 --self-contained)..."
   local publish_dir="$app_src_dir/bin/Release/net8.0-windows/win-x64/publish"
-  if ! DOTNET_CLI_TELEMETRY_OPTOUT=1 "$dotnet_bin" publish "$app_src_dir/FuraxSetupWizard.csproj" \
+  if ! DOTNET_CLI_TELEMETRY_OPTOUT=1 "$dotnet_bin" publish "$app_src_dir/SetupWizard.csproj" \
       -c Release -r win-x64 --self-contained true >>"$LOG_FILE" 2>&1; then
-    log_warn "Échec de la compilation de apps/furax-setup-wizard (voir $LOG_FILE) — étape SKIPPED, rien déposé."
+    log_warn "Échec de la compilation de apps/setup-wizard (voir $LOG_FILE) — étape SKIPPED, rien déposé."
     report_step "44b-setup-wizard" "SKIPPED" "échec compilation dotnet"
     return 0
   fi
-  if [[ ! -f "$publish_dir/FuraxSetupWizard.exe" ]]; then
-    log_warn "Compilation dotnet réussie mais FuraxSetupWizard.exe introuvable — étape SKIPPED."
+  if [[ ! -f "$publish_dir/SetupWizard.exe" ]]; then
+    log_warn "Compilation dotnet réussie mais SetupWizard.exe introuvable — étape SKIPPED."
     report_step "44b-setup-wizard" "SKIPPED" "exe absent après compilation"
     return 0
   fi
-  log_info "Compilation réussie : $publish_dir/FuraxSetupWizard.exe"
+  log_info "Compilation réussie : $publish_dir/SetupWizard.exe"
 
   mkdir -p "$boot_mount"
   if ! wimlib-imagex mountrw "$boot_wim" "$setup_index" "$boot_mount" >>"$LOG_FILE" 2>&1; then
@@ -105,10 +105,10 @@ module_44b_setup_wizard() {
   MOUNTED_DIR="$boot_mount"
   MOUNTED_WIM_PATH="$boot_wim"
 
-  local dest_dir="$boot_mount/FuraxSetup"
+  local dest_dir="$boot_mount/Setup"
   mkdir -p "$dest_dir"
-  cp "$publish_dir/FuraxSetupWizard.exe" "$dest_dir/FuraxSetupWizard.exe"
-  log_info "Exécutable déposé : X:\\FuraxSetup\\FuraxSetupWizard.exe (dans boot.wim)"
+  cp "$publish_dir/SetupWizard.exe" "$dest_dir/SetupWizard.exe"
+  log_info "Exécutable déposé : X:\\Setup\\SetupWizard.exe (dans boot.wim)"
 
   local winpeshl_path="$boot_mount/Windows/System32/winpeshl.ini"
   if [[ -f "$winpeshl_path" ]]; then
@@ -117,11 +117,11 @@ module_44b_setup_wizard() {
   cat > "$winpeshl_path.tmp" <<'WINPESHL_EOF'
 [LaunchApps]
 wpeinit.exe
-%SYSTEMDRIVE%\FuraxSetup\FuraxSetupWizard.exe
+%SYSTEMDRIVE%\Setup\SetupWizard.exe
 %SYSTEMDRIVE%\sources\setup.exe
 WINPESHL_EOF
   sed 's/$/\r/' "$winpeshl_path.tmp" > "$winpeshl_path" && rm -f "$winpeshl_path.tmp"
-  log_info "winpeshl.ini écrit : wpeinit -> FuraxSetupWizard.exe -> setup.exe (séquentiel, filet de sécurité si notre app échoue)."
+  log_info "winpeshl.ini écrit : wpeinit -> SetupWizard.exe -> setup.exe (séquentiel, filet de sécurité si notre app échoue)."
 
   log_info "Démontage de boot.wim (commit)..."
   if ! wimlib-imagex unmount "$boot_mount" --commit >>"$LOG_FILE" 2>&1; then

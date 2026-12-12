@@ -4,25 +4,25 @@
 # .github/workflows/build-full-iso.yml (demande explicite de FuraxDev, 03/10/2026).
 #
 # Ce script :
-#   - vérifie l'OS/l'architecture et l'espace disque disponible ;
-#   - installe/vérifie TOUTES les dépendances listées dans docs/BUILD.md §7.1
-#     (identiques à celles vérifiées par le workflow build-full-iso.yml) ;
-#   - installe le SDK .NET 8 dans /opt/dotnet (même emplacement que celui attendu par
-#     builder/build.sh et le workflow, via DOTNET_ROOT) ;
-#   - télécharge et prépare le répertoire du runner GitHub Actions officiel
-#     (actions/runner, binaire public, pas du contenu Microsoft sous licence) ;
-#   - affiche à la fin les étapes MANUELLES restantes (enregistrement auprès de GitHub).
+# - vérifie l'OS/l'architecture et l'espace disque disponible ;
+# - installe/vérifie TOUTES les dépendances listées dans docs/BUILD.md §7.1
+# (identiques à celles vérifiées par le workflow build-full-iso.yml) ;
+# - installe le SDK .NET 8 dans /opt/dotnet (même emplacement que celui attendu par
+# builder/build.sh et le workflow, via DOTNET_ROOT) ;
+# - télécharge et prépare le répertoire du runner GitHub Actions officiel
+# (actions/runner, binaire public, pas du contenu Microsoft sous licence) ;
+# - affiche à la fin les étapes MANUELLES restantes (enregistrement auprès de GitHub).
 #
 # Ce que ce script NE FAIT PAS, volontairement :
-#   - il ne télécharge, ne lit ni ne manipule AUCUNE ISO Windows ;
-#   - il ne demande, ne stocke ni ne transmet AUCUN secret/token — l'enregistrement du
-#     runner (./config.sh --token ...) reste une étape manuelle, car le token de
-#     registration s'obtient depuis l'interface GitHub et est à usage unique/court ;
-#   - il n'ajoute AUCUN dépôt tiers (PPA, etc.) — cohérent avec la règle du projet
-#     "dépôts officiels Ubuntu/Debian uniquement" (voir docs/BUILD.md §1.2).
+# - il ne télécharge, ne lit ni ne manipule AUCUNE ISO Windows ;
+# - il ne demande, ne stocke ni ne transmet AUCUN secret/token — l'enregistrement du
+# runner (./config.sh --token ...) reste une étape manuelle, car le token de
+# registration s'obtient depuis l'interface GitHub et est à usage unique/court ;
+# - il n'ajoute AUCUN dépôt tiers (PPA, etc.) — cohérent avec la règle du projet
+# "dépôts officiels Ubuntu/Debian uniquement" (voir docs/BUILD.md §1.2).
 #
 # Usage :
-#   sudo ./scripts/ci-runner/prepare-self-hosted-runner.sh [--runner-dir /chemin]
+# sudo ./scripts/ci-runner/prepare-self-hosted-runner.sh [--runner-dir /chemin]
 #
 # Doit être exécuté en root (apt-get install, écriture dans /opt).
 
@@ -44,11 +44,11 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-c_info()  { printf '\033[1;34m[INFO]\033[0m %s\n' "$*"; }
-c_ok()    { printf '\033[1;32m[ OK ]\033[0m %s\n' "$*"; }
-c_warn()  { printf '\033[1;33m[WARN]\033[0m %s\n' "$*"; }
-c_err()   { printf '\033[1;31m[FAIL]\033[0m %s\n' "$*"; FAIL=1; }
-c_step()  { printf '\n\033[1m=== %s ===\033[0m\n' "$*"; }
+c_info() { printf '\033[1;34m[INFO]\033[0m %s\n' "$*"; }
+c_ok() { printf '\033[1;32m[ OK ]\033[0m %s\n' "$*"; }
+c_warn() { printf '\033[1;33m[WARN]\033[0m %s\n' "$*"; }
+c_err() { printf '\033[1;31m[FAIL]\033[0m %s\n' "$*"; FAIL=1; }
+c_step() { printf '\n\033[1m=== %s ===\033[0m\n' "$*"; }
 
 if [[ "${EUID}" -ne 0 ]]; then
   echo "Ce script doit être exécuté en root (sudo). Relance-le avec : sudo $0" >&2
@@ -113,16 +113,16 @@ apt-get update -qq
 # §7.1 (ce que le workflow build-full-iso.yml vérifie en plus : qemu, .NET via script
 # officiel séparé ci-dessous, pas via apt).
 APT_PACKAGES=(
-  wimtools         # wimlib-imagex
+  wimtools # wimlib-imagex
   xorriso
-  p7zip-full       # 7z
+  p7zip-full # 7z
   libarchive-tools # bsdtar
   libhivex-bin
   python3-hivex
   qemu-system-x86
   qemu-utils
   ovmf
-  curl             # nécessaire pour le téléchargement du runner + du script .NET
+  curl # nécessaire pour le téléchargement du runner + du script .NET
   tar
 )
 c_info "Installation : ${APT_PACKAGES[*]}"

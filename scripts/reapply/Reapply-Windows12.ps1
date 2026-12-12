@@ -1,7 +1,7 @@
 #Requires -RunAsAdministrator
 <#
 .SYNOPSIS
-    Réapplique les personnalisations Furax Windows 12 Beta (registre uniquement).
+    Réapplique les personnalisations Windows 12 Beta (registre uniquement).
     Conçu pour tourner en tâche planifiée (voir 50-reapply-task.sh), pas lancé à la main.
 
 .DESCRIPTION
@@ -22,7 +22,7 @@
 
     Ne touche PAS au fond d'écran lui-même (fichier image) : si une mise à jour de
     fonctionnalités remplace des fichiers système, le fond d'écran custom devrait déjà
-    être réintégré par le nouveau média d'installation Furax, pas par ce script — ce
+    être réintégré par le nouveau média d'installation, pas par ce script — ce
     script ne réapplique que des VALEURS DE REGISTRE.
 #>
 
@@ -33,8 +33,8 @@ param(
 $ErrorActionPreference = "Stop"
 
 function Write-Step($msg) { Write-Host "==> $msg" -ForegroundColor Cyan }
-function Write-Ok($msg)   { Write-Host "    OK: $msg" -ForegroundColor Green }
-function Write-Skip($msg) { Write-Host "    (échec, ignoré) $msg" -ForegroundColor DarkYellow }
+function Write-Ok($msg) { Write-Host " OK: $msg" -ForegroundColor Green }
+function Write-Skip($msg) { Write-Host " (échec, ignoré) $msg" -ForegroundColor DarkYellow }
 
 # Set-RegValue : équivalent de hivex_set_value.py --create-keys, mais en live.
 function Set-RegValue {
@@ -52,10 +52,10 @@ function Set-RegValue {
 
 # --- 1. Branding "By FuraxDev" (module 42) ---
 Write-Step "Branding"
-Set-RegValue -Path "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion" -Name "RegisteredOwner" -Value "Furax" -Type String
+Set-RegValue -Path "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion" -Name "RegisteredOwner" -Value "User" -Type String
 Set-RegValue -Path "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion" -Name "RegisteredOrganization" -Value "By FuraxDev" -Type String
 Set-RegValue -Path "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\OEMInformation" -Name "Manufacturer" -Value "FuraxDev" -Type String
-Set-RegValue -Path "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\OEMInformation" -Name "Model" -Value "Furax Windows 12 Beta" -Type String
+Set-RegValue -Path "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\OEMInformation" -Name "Model" -Value "Windows 12 Beta" -Type String
 Set-RegValue -Path "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\OEMInformation" -Name "SupportURL" -Value "https://github.com/furaxdev/windows12" -Type String
 
 # --- 2. Fond d'écran : réglages (pas le fichier lui-même, voir note en tête) ---

@@ -5,10 +5,10 @@
 # n'a AUCUN effet sur la consommation RAM/disque de Windows une fois installé (c'est
 # la même ISO Windows 11 sous-jacente) — la différence porte uniquement sur ce que le
 # BUILDER fait pendant la fabrication de l'ISO :
-#   - installer_background: false  -> évite de monter boot.wim en plus d'install.wim
-#     (un montage FUSE en moins = moins d'E/S disque et moins de RAM utilisée pendant
-#     le build, mesurable mais modeste : quelques centaines de Mo, pas des Go)
-#   - Toutes les autres features restent identiques au profil minimal.
+# - installer_background: false -> évite de monter boot.wim en plus d'install.wim
+# (un montage FUSE en moins = moins d'E/S disque et moins de RAM utilisée pendant
+# le build, mesurable mais modeste : quelques centaines de Mo, pas des Go)
+# - Toutes les autres features restent identiques au profil minimal.
 # privacy_performance (voir builder/modules/47-privacy-performance.sh) est LUI un vrai
 # levier, même petit, sur Windows une fois installé : Copilot désactivé = un processus de
 # moins à l'usage, mises à jour de fonctionnalités différées = moins d'E/S disque en
@@ -24,7 +24,7 @@ features:
   wallpaper: true
   installer_background: false
   # Dépose autounattend.xml à la racine de l'ISO : accepte l'EULA, saute la
-  # sélection d'édition (index 1), compte local "Furax" à l'OOBE (pas de compte
+  # sélection d'édition (index 1), compte local "User" à l'OOBE (pas de compte
   # Microsoft forcé), saute les écrans Wi-Fi/OEM obligatoires. Voir
   # builder/modules/43-autounattend.sh. Comportement réel au boot UNCONFIRMED
   # (jamais testé sur un vrai Windows Setup dans cet environnement).
@@ -40,7 +40,7 @@ features:
   privacy_performance: true
   taskbar_floating_pill_experimental: false
   # EXPERIMENTAL / UNTESTED (rendu visuel) — écran accueil maison avant le vrai Setup
-  # (apps/furax-setup-wizard/, C#/.NET, PAS de patch de bootmgr/winload/setup.exe).
+  # (apps/setup-wizard/, C#/.NET, PAS de patch de bootmgr/winload/setup.exe).
   # Désactivé par défaut : compilation+dépôt vérifiés, rendu réel au boot non vérifié.
   # Voir docs/FEATURES.md et builder/modules/44b-setup-wizard.sh avant de l'activer.
   setup_wizard_experimental: false

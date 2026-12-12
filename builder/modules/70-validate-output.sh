@@ -54,7 +54,7 @@ module_70_validate_output() {
   local marker_found="non vérifié"
   if [[ "${FEATURE_TRIVIAL_MARKER:-0}" -eq 1 && -n "${WIM_PATH:-}" && -f "$WIM_PATH" ]]; then
     log_info "Vérification de la présence du fichier marqueur DANS $WIM_PATH (pas dans l'arborescence externe de l'ISO)..."
-    if wimlib-imagex extract "$WIM_PATH" "$WIM_INDEX" "/Furax-Windows-12-Beta.txt" --to-stdout >>"$LOG_FILE" 2>&1; then
+    if wimlib-imagex extract "$WIM_PATH" "$WIM_INDEX" "/Windows-12-Beta.txt" --to-stdout >>"$LOG_FILE" 2>&1; then
       marker_found="present"
       log_info "Fichier marqueur confirmé à l'intérieur de l'image Windows (sources/install.wim)."
     else
@@ -66,7 +66,7 @@ module_70_validate_output() {
   local shortcut_found="non vérifié"
   if [[ -n "${WIM_PATH:-}" && -f "$WIM_PATH" ]]; then
     log_info "Vérification de la présence du raccourci bureau DANS $WIM_PATH..."
-    if wimlib-imagex extract "$WIM_PATH" "$WIM_INDEX" "/Users/Public/Desktop/Rollback Furax Windows 12.bat" --to-stdout >>"$LOG_FILE" 2>&1; then
+    if wimlib-imagex extract "$WIM_PATH" "$WIM_INDEX" "/Users/Public/Desktop/Rollback Windows 12.bat" --to-stdout >>"$LOG_FILE" 2>&1; then
       shortcut_found="present"
       log_info "Raccourci bureau du rollback confirmé à l'intérieur de l'image Windows."
     else

@@ -13,12 +13,12 @@ internes : ressources PE, .mui, registre) :
   - "Windows11" (sans espace, rare mais vérifié)
 
 Classification de chaque fichier touché :
-  - registry   : ruches de registre (SOFTWARE, SYSTEM, SAM, SECURITY, DEFAULT, COMPONENTS,
+  - registry : ruches de registre (SOFTWARE, SYSTEM, SAM, SECURITY, DEFAULT, COMPONENTS,
                  NTUSER.DAT, BCD-Template, ...)
-  - mui        : fichiers de ressources de langue (.mui)
-  - pe         : binaires PE (.exe/.dll/.sys/.ocx/.efi, détecté aussi par en-tête MZ réel)
-  - text       : texte/XML/manifest/inf/ini/json/reg/ps1/cmd
-  - other      : tout le reste
+  - mui : fichiers de ressources de langue (.mui)
+  - pe : binaires PE (.exe/.dll/.sys/.ocx/.efi, détecté aussi par en-tête MZ réel)
+  - text : texte/XML/manifest/inf/ini/json/reg/ps1/cmd
+  - other : tout le reste
 
 Pour les PE, détecte (via pefile) si une signature Authenticode est PRÉSENTE (répertoire de
 données IMAGE_DIRECTORY_ENTRY_SECURITY non vide) — pas une validation cryptographique, juste
@@ -38,7 +38,7 @@ import sys
 import time
 
 try:
-    import pefile  # type: ignore
+    import pefile # type: ignore
 except ImportError:
     pefile = None
 
@@ -235,25 +235,25 @@ def main():
     elapsed = time.time() - t0
     with open(args.report, "w", encoding="utf-8") as r:
         r.write("=" * 70 + "\n")
-        r.write("Furax Windows 12 Beta — Inventaire \"Windows 11\" (labo expérimental)\n")
+        r.write("Windows 12 Beta — Inventaire \"Windows 11\" (labo expérimental)\n")
         r.write("=" * 70 + "\n\n")
-        r.write(f"Racine scannée  : {root}\n")
-        r.write(f"Sous-chemins    : {args.roots if args.roots else '(arbre complet)'}\n")
-        r.write(f"Durée           : {elapsed:.1f}s\n\n")
-        r.write(f"Fichiers scannés (contenu lu)         : {files_scanned}\n")
-        r.write(f"Fichiers avec au moins 1 occurrence   : {files_with_hits}\n")
+        r.write(f"Racine scannée : {root}\n")
+        r.write(f"Sous-chemins : {args.roots if args.roots else '(arbre complet)'}\n")
+        r.write(f"Durée : {elapsed:.1f}s\n\n")
+        r.write(f"Fichiers scannés (contenu lu) : {files_scanned}\n")
+        r.write(f"Fichiers avec au moins 1 occurrence : {files_with_hits}\n")
         r.write(f"Occurrences totales (toutes encodages): {total_occurrences}\n")
         r.write(f"Fichiers ignorés (trop gros, >{args.max_file_mb} Mo) : {files_skipped_too_large}\n")
-        r.write(f"Fichiers illisibles (erreur I/O)       : {files_unreadable}\n")
+        r.write(f"Fichiers illisibles (erreur I/O) : {files_unreadable}\n")
         r.write(f"Fichiers chaîne de boot EXCLUS d'office: {files_boot_critical_skipped} "
                 "(bootmgr/winload/BCD/EFI — jamais scannés ni modifiés, aucune méthode de restauration)\n\n")
         r.write("--- Répartition par catégorie (fichiers / occurrences) ---\n")
         for cat in ("registry", "mui", "pe", "text", "other"):
-            r.write(f"  {cat:10s} : {by_category_files.get(cat,0):6d} fichier(s) / {by_category.get(cat,0):6d} occurrence(s)\n")
+            r.write(f" {cat:10s} : {by_category_files.get(cat,0):6d} fichier(s) / {by_category.get(cat,0):6d} occurrence(s)\n")
         r.write("\n--- Signatures Authenticode (fichiers PE/.mui concernés) ---\n")
-        r.write(f"  Signature PRÉSENTE (sera invalidée si modifié) : {pe_signed_present}\n")
-        r.write(f"  Signature ABSENTE (non signé à l'origine)      : {pe_signed_absent}\n")
-        r.write(f"  Statut INCONNU (pefile n'a pas pu analyser)    : {pe_signed_unknown}\n")
+        r.write(f" Signature PRÉSENTE (sera invalidée si modifié) : {pe_signed_present}\n")
+        r.write(f" Signature ABSENTE (non signé à l'origine) : {pe_signed_absent}\n")
+        r.write(f" Statut INCONNU (pefile n'a pas pu analyser) : {pe_signed_unknown}\n")
 
     print(f"Terminé en {elapsed:.1f}s. {files_with_hits} fichier(s) avec occurrence(s) sur {files_scanned} scannés.",
           file=sys.stderr)

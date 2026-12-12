@@ -5,7 +5,7 @@
     l'entrée RunOnce après exécution (mécanisme natif, pas un script qui se boucle).
 
 .DESCRIPTION
-    - Crée un point de restauration système ("Furax Windows 12 Beta - post-install"),
+    - Crée un point de restauration système ("Windows 12 Beta - post-install"),
       pour que l'utilisateur puisse revenir en arrière facilement même sans le rollback
       applicatif (backlog #79).
     - Affiche un message de bienvenue ponctuel (backlog #77).
@@ -17,11 +17,11 @@
       HEBDOMADAIRE a été choisi à la place, écart assumé et documenté ici plutôt que
       prétendre "mensuel" sans l'avoir vérifié.
     - Enregistre une tâche planifiée PERSISTANTE qui réapplique les réglages registre
-      Furax (thème, branding, confidentialité...) à chaque login + une fois par jour.
+      (thème, branding, confidentialité...) à chaque login + une fois par jour.
       Demande explicite de l'utilisateur (FuraxDev, 25/09/2026) : une mise à jour Windows
       peut réinitialiser des clés de policy/registre ; plutôt que de laisser l'utilisateur
       relancer un rollback/reconfiguration à la main, cette tâche rejoue automatiquement
-      scripts/reapply/Reapply-FuraxWindows12.ps1 (voir ce fichier pour le détail des
+      scripts/reapply/Reapply-Windows12.ps1 (voir ce fichier pour le détail des
       valeurs). Compromis assumé : ce mécanisme peut casser à une future version de
       Windows et devoir être réécrit — accepté en échange de l'automatisation.
 
@@ -31,7 +31,7 @@
 
 try {
     Enable-ComputerRestore -Drive "C:\" -ErrorAction SilentlyContinue
-    Checkpoint-Computer -Description "Furax Windows 12 Beta - post-install" `
+    Checkpoint-Computer -Description "Windows 12 Beta - post-install" `
         -RestorePointType "MODIFY_SETTINGS" -ErrorAction Stop
 } catch {
     # Non-fatal : la Restauration système peut être désactivée par policy, ou un point
@@ -42,11 +42,11 @@ try {
 try {
     Add-Type -AssemblyName System.Windows.Forms -ErrorAction Stop
     [System.Windows.Forms.MessageBox]::Show(
-        "Bienvenue sur Furax Windows 12 Beta !`n`n" +
+        "Bienvenue sur Windows 12 Beta !`n`n" +
         "Projet de customisation par FuraxDev, base Windows 11 officielle.`n" +
         "Un raccourci de rollback est disponible sur le Bureau si tu veux annuler" +
         " les personnalisations (fond d'ecran, theme, etc.).",
-        "Furax Windows 12 Beta",
+        "Windows 12 Beta",
         [System.Windows.Forms.MessageBoxButtons]::OK,
         [System.Windows.Forms.MessageBoxIcon]::Information
     ) | Out-Null
@@ -56,23 +56,23 @@ try {
 }
 
 try {
-    $taskName = "FuraxWindows12-NettoyageTemp"
+    $taskName = "Windows12-NettoyageTemp"
     if (-not (Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue)) {
         # Résolus maintenant (contexte de l'utilisateur qui vient d'ouvrir sa session) et
         # figés en chemins littéraux dans l'action planifiée : la tâche tourne en tant que
         # SYSTEM, où $env:TEMP au moment de l'exécution pointerait vers le TEMP de SYSTEM,
         # pas celui de cet utilisateur — d'où la résolution immédiate plutôt que différée.
         $userTemp = $env:TEMP
-        $winTemp  = Join-Path $env:WINDIR "Temp"
+        $winTemp = Join-Path $env:WINDIR "Temp"
         $cleanupCmd = "Remove-Item -Path '$userTemp\*','$winTemp\*' -Recurse -Force -ErrorAction SilentlyContinue"
         $action = New-ScheduledTaskAction -Execute "powershell.exe" `
             -Argument "-NoProfile -WindowStyle Hidden -Command `"$cleanupCmd`""
-        $trigger    = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Sunday -At 3am
-        $principal  = New-ScheduledTaskPrincipal -UserId "SYSTEM" -LogonType ServiceAccount -RunLevel Highest
-        $settings   = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -StartWhenAvailable
+        $trigger = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Sunday -At 3am
+        $principal = New-ScheduledTaskPrincipal -UserId "SYSTEM" -LogonType ServiceAccount -RunLevel Highest
+        $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -StartWhenAvailable
         Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger `
             -Principal $principal -Settings $settings -Description `
-            "Furax Windows 12 Beta : nettoyage hebdomadaire des fichiers temporaires (backlog #84)." `
+            "Windows 12 Beta : nettoyage hebdomadaire des fichiers temporaires (backlog #84)." `
             -ErrorAction Stop | Out-Null
     }
 } catch {
@@ -82,8 +82,8 @@ try {
 }
 
 try {
-    $reapplyTaskName = "FuraxWindows12-Reapply"
-    $reapplyScript = "C:\FuraxWindows12\reapply\Reapply-FuraxWindows12.ps1"
+    $reapplyTaskName = "Windows12-Reapply"
+    $reapplyScript = "C:\Windows12\reapply\Reapply-Windows12.ps1"
     if ((Test-Path $reapplyScript) -and -not (Get-ScheduledTask -TaskName $reapplyTaskName -ErrorAction SilentlyContinue)) {
         $reapplyAction = New-ScheduledTaskAction -Execute "powershell.exe" `
             -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$reapplyScript`""
@@ -97,7 +97,7 @@ try {
         Register-ScheduledTask -TaskName $reapplyTaskName -Action $reapplyAction `
             -Trigger @($reapplyTriggerLogon, $reapplyTriggerDaily) -Principal $reapplyPrincipal `
             -Settings $reapplySettings -Description `
-            "Furax Windows 12 Beta : réapplique les réglages registre Furax (survit aux mises à jour Windows)." `
+            "Windows 12 Beta : réapplique les réglages registre (survit aux mises à jour Windows)." `
             -ErrorAction Stop | Out-Null
     }
 } catch {

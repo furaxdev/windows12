@@ -1,4 +1,4 @@
-# Furax Windows 12 Beta — build artifacts, never versioned
+# Windows 12 Beta — build artifacts, never versioned
 work/
 out/
 *.iso
@@ -21,8 +21,8 @@ __pycache__/
 .venv/
 vm/_state/
 
-# .NET (apps/furax-taskbar) — compilé à la volée par 48-taskbar-experimental.sh au build,
+# .NET (apps/taskbar) — compilé à la volée par 48-taskbar-experimental.sh au build,
 # jamais versionné (161 Mo self-contained, généré depuis les sources .cs commitées)
 apps/*/bin/
 apps/*/obj/
-apps/furax-browser-identity/extension/_metadata/
+apps/browser-identity/extension/_metadata/

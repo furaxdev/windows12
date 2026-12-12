@@ -1,5 +1,5 @@
 # Profil "light" — identique à "minimal", uniquement la variante de thème change
-# (backlog #92 : alternative claire avec la même identité visuelle Furax).
+# (backlog #92 : alternative claire avec la même identité visuelle).
 
 name: light
 
@@ -17,7 +17,7 @@ features:
   privacy_performance: true
   taskbar_floating_pill_experimental: false
   # EXPERIMENTAL / UNTESTED (rendu visuel) — écran accueil maison avant le vrai Setup
-  # (apps/furax-setup-wizard/, C#/.NET, PAS de patch de bootmgr/winload/setup.exe).
+  # (apps/setup-wizard/, C#/.NET, PAS de patch de bootmgr/winload/setup.exe).
   # Désactivé par défaut : compilation+dépôt vérifiés, rendu réel au boot non vérifié.
   # Voir docs/FEATURES.md et builder/modules/44b-setup-wizard.sh avant de l'activer.
   setup_wizard_experimental: false

@@ -1,4 +1,4 @@
-# Architecture — Furax Windows 12 Beta
+# Architecture — Windows 12 Beta
 
 Statut du document : **PROPOSITION** (à valider avant d'attaquer les grosses modifications ISO — voir Phase 2 dans `README.md`).
 
@@ -57,25 +57,25 @@ Pour rester honnête (règle absolue du projet : ne jamais fake une capacité) :
           ▼
   builder/build.sh --iso <path> --profile <full|minimal> [--dry-run]
           │
-          ├─ 00-validate   : hash, structure ISO, espace disque, privilèges, outils
-          ├─ 10-extract    : xorriso -osirrox → dossier de travail isolé
-          ├─ 20-mount      : wimlib-imagex mountrw install.wim <index>
-          ├─ 30-registry   : hivexregedit --merge (SOFTWARE/SYSTEM/DEFAULT/NTUSER.DAT)
-          ├─ 40-policies   : dépôt de fichiers ADMX/GPO + registre équivalent (gpedit non dispo offline → on écrit directement les clés de registre que la policy aurait posées)
-          ├─ 50-ui-assets  : copie assets/ (wallpapers, sons, icônes, thèmes) dans le WIM monté
-          ├─ 60-apps       : dépôt d'applications tierces (ex. widget host) + config d'auto-run
-          ├─ 70-servicing  : opérations offline supplémentaires (fichiers de config, unattend.xml)
-          ├─ 80-commit     : wimlib-imagex unmount --commit
-          └─ 90-iso        : xorriso -as mkisofs (structure BIOS+UEFI bootable) → Furax-Windows-12-Beta.iso
+          ├─ 00-validate : hash, structure ISO, espace disque, privilèges, outils
+          ├─ 10-extract : xorriso -osirrox → dossier de travail isolé
+          ├─ 20-mount : wimlib-imagex mountrw install.wim <index>
+          ├─ 30-registry : hivexregedit --merge (SOFTWARE/SYSTEM/DEFAULT/NTUSER.DAT)
+          ├─ 40-policies : dépôt de fichiers ADMX/GPO + registre équivalent (gpedit non dispo offline → on écrit directement les clés de registre que la policy aurait posées)
+          ├─ 50-ui-assets : copie assets/ (wallpapers, sons, icônes, thèmes) dans le WIM monté
+          ├─ 60-apps : dépôt d'applications tierces (ex. widget host) + config d'auto-run
+          ├─ 70-servicing : opérations offline supplémentaires (fichiers de config, unattend.xml)
+          ├─ 80-commit : wimlib-imagex unmount --commit
+          └─ 90-iso : xorriso -as mkisofs (structure BIOS+UEFI bootable) → Windows-12-Beta.iso
           │
           ▼
   Validation finale (checksum, montage de contrôle, boot QEMU/OVMF en mode --dry-run de vérif)
           │
           ▼
-  Furax-Windows-12-Beta.iso
+  Windows-12-Beta.iso
           │
           ▼
-  vm/test-vm.sh  →  QEMU/KVM + OVMF (UEFI)  →  VM Windows
+  vm/test-vm.sh → QEMU/KVM + OVMF (UEFI) → VM Windows
           │
           ▼
                           🪟 CÔTÉ WINDOWS (uniquement dans la VM)
@@ -93,45 +93,45 @@ Différences avec ta proposition initiale : `scripts/` renommé implicitement en
 ```
 furax-windows-12-beta/
 │
-├── builder/                    # Pipeline de build, exécuté sous Debian/Ubuntu
-│   ├── build.sh                 # point d'entrée (./build.sh --iso ... --profile ... [--dry-run])
-│   ├── lib/                     # fonctions bash partagées (logging, checks, cleanup/trap)
-│   ├── modules/                 # une étape = un script numéroté (00-validate.sh … 90-iso.sh)
-│   ├── profiles/                # full.yaml, minimal.yaml (feature flags, §7 du cahier des charges)
-│   └── tools/                   # wrappers/détection d'outils (wimlib, xorriso, hivex, 7z…)
+├── builder/ # Pipeline de build, exécuté sous Debian/Ubuntu
+│ ├── build.sh # point d'entrée (./build.sh --iso ... --profile ... [--dry-run])
+│ ├── lib/ # fonctions bash partagées (logging, checks, cleanup/trap)
+│ ├── modules/ # une étape = un script numéroté (00-validate.sh … 90-iso.sh)
+│ ├── profiles/ # full.yaml, minimal.yaml (feature flags, §7 du cahier des charges)
+│ └── tools/ # wrappers/détection d'outils (wimlib, xorriso, hivex, 7z…)
 │
-├── system/                      # Ce qui modifie le comportement "système" de Windows
-│   ├── registry/                 # fichiers .reg / diffs de clés, appliqués via hivex
-│   ├── policies/                 # équivalents ADMX/GPO traduits en clés registre
-│   ├── configuration/            # unattend.xml, fichiers de config offline
-│   └── defaults/                 # profil utilisateur par défaut (Default User hive)
+├── system/ # Ce qui modifie le comportement "système" de Windows
+│ ├── registry/ # fichiers .reg / diffs de clés, appliqués via hivex
+│ ├── policies/ # équivalents ADMX/GPO traduits en clés registre
+│ ├── configuration/ # unattend.xml, fichiers de config offline
+│ └── defaults/ # profil utilisateur par défaut (Default User hive)
 │
-├── ui/                           # Modifications visuelles/comportementales du shell
-│   ├── start/  ├── taskbar/  ├── explorer/  ├── settings/  ├── notifications/  └── desktop/
+├── ui/ # Modifications visuelles/comportementales du shell
+│ ├── start/ ├── taskbar/ ├── explorer/ ├── settings/ ├── notifications/ └── desktop/
 │
-├── apps/                         # Applications tierces qu'on développe (ex. widget host, barre custom)
+├── apps/ # Applications tierces qu'on développe (ex. widget host, barre custom)
 │
 ├── assets/
-│   ├── icons/  ├── wallpapers/  ├── sounds/  └── themes/
+│ ├── icons/ ├── wallpapers/ ├── sounds/ └── themes/
 │
-├── vm/                           # Test dans une VM Windows via QEMU/KVM
-│   └── test-vm.sh
+├── vm/ # Test dans une VM Windows via QEMU/KVM
+│ └── test-vm.sh
 │
-├── scripts/                      # Utilitaires dev divers (non liés au pipeline de build)
+├── scripts/ # Utilitaires dev divers (non liés au pipeline de build)
 │
 ├── tests/
-│   ├── build/                    # ISO valide, WIM valide, montable/démontable, aucun mount résiduel
-│   ├── configuration/            # registre, policies, fichiers, services appliqués correctement
-│   └── runtime/                  # smoke tests dans la VM (si automatisables)
+│ ├── build/ # ISO valide, WIM valide, montable/démontable, aucun mount résiduel
+│ ├── configuration/ # registre, policies, fichiers, services appliqués correctement
+│ └── runtime/ # smoke tests dans la VM (si automatisables)
 │
 ├── docs/
-│   ├── VIDEO_ANALYSIS.md
-│   ├── FEATURES.md
-│   ├── ARCHITECTURE.md           # ce document
-│   ├── BUILD.md
-│   ├── TESTING.md
-│   ├── TROUBLESHOOTING.md
-│   └── DESIGN_SYSTEM.md
+│ ├── VIDEO_ANALYSIS.md
+│ ├── FEATURES.md
+│ ├── ARCHITECTURE.md # ce document
+│ ├── BUILD.md
+│ ├── TESTING.md
+│ ├── TROUBLESHOOTING.md
+│ └── DESIGN_SYSTEM.md
 │
 └── README.md
 ```

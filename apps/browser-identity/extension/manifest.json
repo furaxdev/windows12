@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Furax Windows 12 - Identité navigateur",
+  "name": "Windows 12 - Identité navigateur",
   "version": "1.0.0",
   "description": "Annonce Windows 12 aux sites web visités (User-Agent / Client Hints) au lieu de Windows NT 10.0.",
   "permissions": ["declarativeNetRequest"],

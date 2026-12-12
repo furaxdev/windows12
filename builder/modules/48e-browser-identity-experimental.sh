@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# 48e-browser-identity-experimental.sh — dépose l'extension "Furax Windows 12 - Identité
-# navigateur" (apps/furax-browser-identity/extension/), qui annonce "Windows 12" aux sites
+# 48e-browser-identity-experimental.sh — dépose l'extension "Windows 12 - Identité
+# navigateur" (apps/browser-identity/extension/), qui annonce "Windows 12" aux sites
 # web (User-Agent + Client Hints) au lieu de "Windows NT 10.0" (même Windows 11 réel
 # s'annonce ainsi : aucune version NT 11/12 n'existe côté noyau Windows).
 #
@@ -10,24 +10,24 @@
 #
 # ⚠️ Honnêteté sur ce qui est RÉELLEMENT vérifié vs ce qui ne l'est PAS :
 # - La LOGIQUE de l'extension (content script en "world":"MAIN" qui réécrit
-#   navigator.userAgent/appVersion/userAgentData, + règle declarativeNetRequest qui
-#   réécrit l'en-tête HTTP User-Agent) a été testée pour de vrai dans ce sandbox avec le
-#   vrai binaire Chromium préinstallé (/opt/pw-browsers/chromium, via Playwright) : les 4
-#   signaux (navigator.userAgent, navigator.appVersion, en-tête HTTP reçu par un serveur de
-#   test local, et navigator.userAgentData.platform/platformVersion) rapportent bien
-#   "Windows 12" après injection — PAS une supposition, un test réel avec un serveur HTTP
-#   local qui affiche ce qu'il reçoit.
+# navigator.userAgent/appVersion/userAgentData, + règle declarativeNetRequest qui
+# réécrit l'en-tête HTTP User-Agent) a été testée pour de vrai dans ce sandbox avec le
+# vrai binaire Chromium préinstallé (/opt/pw-browsers/chromium, via Playwright) : les 4
+# signaux (navigator.userAgent, navigator.appVersion, en-tête HTTP reçu par un serveur de
+# test local, et navigator.userAgentData.platform/platformVersion) rapportent bien
+# "Windows 12" après injection — PAS une supposition, un test réel avec un serveur HTTP
+# local qui affiche ce qu'il reçoit.
 # - L'INSTALLATION reste volontairement MANUELLE (un seul clic) : forcer l'installation
-#   automatique et silencieuse d'une extension dans Edge/Chrome nécessite de la packager en
-#   .crx signé (format CRX3 : conteneur protobuf + signature RSA) puis de la référencer via
-#   la policy HKLM\...\Edge\ExtensionSettings (force_installed). Recréer ce format de zéro
-#   sans pouvoir le vérifier dans un vrai Edge/Chrome démarré ferait courir un risque réel
-#   de produire un paquet subtilement invalide qui semblerait fonctionner ici mais
-#   échouerait silencieusement au boot — exactement le genre de "ça marche sans doute" que
-#   ce projet refuse. Choix fait : déposer l'extension prête à l'emploi + activer
-#   explicitement le Mode développeur (policy standard), et documenter le seul clic restant
-#   ("Charger l'extension non empaquetée") plutôt que de prétendre un déploiement 100%
-#   automatique non vérifiable.
+# automatique et silencieuse d'une extension dans Edge/Chrome nécessite de la packager en
+# .crx signé (format CRX3 : conteneur protobuf + signature RSA) puis de la référencer via
+# la policy HKLM\...\Edge\ExtensionSettings (force_installed). Recréer ce format de zéro
+# sans pouvoir le vérifier dans un vrai Edge/Chrome démarré ferait courir un risque réel
+# de produire un paquet subtilement invalide qui semblerait fonctionner ici mais
+# échouerait silencieusement au boot — exactement le genre de "ça marche sans doute" que
+# ce projet refuse. Choix fait : déposer l'extension prête à l'emploi + activer
+# explicitement le Mode développeur (policy standard), et documenter le seul clic restant
+# ("Charger l'extension non empaquetée") plutôt que de prétendre un déploiement 100%
+# automatique non vérifiable.
 #
 # Flag de profil `browser_identity_experimental`, désactivé par défaut partout (même
 # pattern que `taskbar_floating_pill_experimental`/`cortana_experimental`).
@@ -35,8 +35,8 @@
 module_48e_browser_identity_experimental() {
   log_step "48e-browser-identity-experimental : extension User-Agent/Client Hints 'Windows 12' (EXPERIMENTAL)"
 
-  local ext_src_dir="$PROJECT_ROOT/apps/furax-browser-identity/extension"
-  local dest_dir="$MOUNT_DIR/FuraxWindows12/browser-extension"
+  local ext_src_dir="$PROJECT_ROOT/apps/browser-identity/extension"
+  local dest_dir="$MOUNT_DIR/Windows12/browser-extension"
   local software_hive="$MOUNT_DIR/Windows/System32/config/SOFTWARE"
 
   if [[ "${DRY_RUN:-0}" -eq 1 ]]; then
@@ -56,7 +56,7 @@ module_48e_browser_identity_experimental() {
   cp "$ext_src_dir"/*.json "$ext_src_dir"/*.js "$dest_dir/"
 
   cat > "$dest_dir/LISEZ-MOI.txt" <<'EOF'
-Furax Windows 12 - Identité navigateur
+Windows 12 - Identité navigateur
 =======================================
 
 Cette extension réécrit le User-Agent et les infos système (Client Hints)
@@ -68,13 +68,13 @@ Installation (1 seule fois, 30 secondes) :
 1. Ouvrez edge://extensions (ou chrome://extensions sur Chrome)
 2. Activez "Mode développeur" en haut à droite
 3. Cliquez "Charger l'extension non empaquetée"
-4. Sélectionnez ce dossier (C:\FuraxWindows12\browser-extension)
+4. Sélectionnez ce dossier (C:\Windows12\browser-extension)
 
 Le Mode développeur a déjà été autorisé par policy pour ce build (certaines
 entreprises le bloquent par défaut) — il ne reste que ces 4 clics.
 EOF
 
-  log_info "Extension déposée : C:\\FuraxWindows12\\browser-extension\\ (installation manuelle, voir LISEZ-MOI.txt)."
+  log_info "Extension déposée : C:\\Windows12\\browser-extension\\ (installation manuelle, voir LISEZ-MOI.txt)."
 
   if [[ "${HIVEX_AVAILABLE:-0}" -ne 1 ]]; then
     log_warn "hivex indisponible — extension déposée mais policy Mode développeur SKIPPED."
@@ -92,7 +92,7 @@ EOF
   $set_val "$software_hive" 'Policies\Microsoft\Edge' "ExtensionDeveloperModeAllowed" "dword" "1" \
     --create-keys >>"$LOG_FILE" 2>&1 || ok=0
   $set_val "$software_hive" 'Policies\Google\Chrome' "ExtensionDeveloperModeAllowed" "dword" "1" \
-    --create-keys >>"$LOG_FILE" 2>&1 || true  # best-effort, Chrome n'est pas préinstallé
+    --create-keys >>"$LOG_FILE" 2>&1 || true # best-effort, Chrome n'est pas préinstallé
 
   if [[ "$ok" -eq 1 ]]; then
     log_info "Policy écrite : Mode développeur Edge autorisé (ExtensionDeveloperModeAllowed=1)."

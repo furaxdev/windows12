@@ -1,9 +1,9 @@
 using System;
 using System.Windows;
-using FuraxTaskbar.Native;
-using FuraxTaskbar.Pills;
+using Taskbar.Native;
+using Taskbar.Pills;
 
-namespace FuraxTaskbar;
+namespace Taskbar;
 
 /// <summary>
 /// Point d'entrée. Cache la vraie barre des tâches au démarrage, affiche les 3 pilules

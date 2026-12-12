@@ -6,20 +6,20 @@
 #
 # Mécanismes utilisés (standards, documentés, pas un patch binaire) :
 # - HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\RegisteredOwner / RegisteredOrganization
-#   -> apparaissent dans le texte de la boîte de dialogue "About Windows" (winver), sous la
-#      licence ("...licensed under the Microsoft Software License Terms to: <Owner> <Org>").
-#      Mécanisme standard Windows depuis très longtemps, pas une astuce.
+# -> apparaissent dans le texte de la boîte de dialogue "About Windows" (winver), sous la
+# licence ("...licensed under the Microsoft Software License Terms to: <Owner> <Org>").
+# Mécanisme standard Windows depuis très longtemps, pas une astuce.
 # - HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\OEMInformation (Manufacturer/Model/
-#   SupportURL/SupportHours) -> mécanisme de branding OEM historique (Windows 7/8/10,
-#   ancien Panneau de configuration > Système). Sa clé n'existe pas forcément par défaut
-#   -> créée avec --create-keys si absente.
+# SupportURL/SupportHours) -> mécanisme de branding OEM historique (Windows 7/8/10,
+# ancien Panneau de configuration > Système). Sa clé n'existe pas forcément par défaut
+# -> créée avec --create-keys si absente.
 #
 # ⚠️ Honnêteté (statut détaillé dans docs/FEATURES.md) : l'ÉCRITURE de OEMInformation est
 # confirmée (relecture réussie via hivexget dans le WIM généré), mais on n'a AUCUNE preuve
 # qu'elle s'affiche où que ce soit dans l'UI moderne de Windows 11 — le design "Paramètres >
 # Système > À propos" a changé depuis Win10 et pourrait tout simplement ne plus lire cette
 # clé du tout. Ne pas présenter ce point comme "marque visible dans les Paramètres" sans
-# test réel. Le point fiable pour la marque "Furax" est RegisteredOwner/RegisteredOrganization
+# test réel. Le point fiable pour la marque "By FuraxDev" est RegisteredOrganization
 # (winver), pas OEMInformation.
 
 module_42_branding() {
@@ -47,20 +47,20 @@ module_42_branding() {
   local ok=1
   local set_val="${HIVEX_PYTHON:-/usr/bin/python3.12} $BUILDER_DIR/tools/hivex_set_value.py"
 
-  $set_val "$software_hive" 'Microsoft\Windows NT\CurrentVersion' "RegisteredOwner" "string" "Furax" \
+  $set_val "$software_hive" 'Microsoft\Windows NT\CurrentVersion' "RegisteredOwner" "string" "User" \
     --create-keys >>"$LOG_FILE" 2>&1 || ok=0
   $set_val "$software_hive" 'Microsoft\Windows NT\CurrentVersion' "RegisteredOrganization" "string" "By FuraxDev" \
     --create-keys >>"$LOG_FILE" 2>&1 || ok=0
 
   $set_val "$software_hive" 'Microsoft\Windows\CurrentVersion\OEMInformation' "Manufacturer" "string" "FuraxDev" \
     --create-keys >>"$LOG_FILE" 2>&1 || ok=0
-  $set_val "$software_hive" 'Microsoft\Windows\CurrentVersion\OEMInformation' "Model" "string" "Furax Windows 12 Beta" \
+  $set_val "$software_hive" 'Microsoft\Windows\CurrentVersion\OEMInformation' "Model" "string" "Windows 12 Beta" \
     --create-keys >>"$LOG_FILE" 2>&1 || ok=0
   $set_val "$software_hive" 'Microsoft\Windows\CurrentVersion\OEMInformation' "SupportURL" "string" "https://github.com/furaxdev/windows12" \
     --create-keys >>"$LOG_FILE" 2>&1 || ok=0
 
   if [[ "$ok" -eq 1 ]]; then
-    log_info "Branding écrit : RegisteredOwner=Furax, RegisteredOrganization=\"By FuraxDev\" (confirmé visible dans winver), OEMInformation (Manufacturer/Model/SupportURL) écrit en registre mais affichage dans l'UI Windows 11 NON confirmé — voir docs/FEATURES.md."
+    log_info "Branding écrit : RegisteredOwner=\"User\", RegisteredOrganization=\"By FuraxDev\" (confirmé visible dans winver), OEMInformation (Manufacturer/Model/SupportURL) écrit en registre mais affichage dans l'UI Windows 11 NON confirmé — voir docs/FEATURES.md."
     report_step "42-branding" "OK" "RegisteredOwner/Organization + OEMInformation"
   else
     log_warn "Échec partiel de l'écriture du branding (voir $LOG_FILE)."

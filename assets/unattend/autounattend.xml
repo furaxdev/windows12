@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  autounattend.xml — Furax Windows 12 Beta
+  autounattend.xml — Windows 12 Beta
   Placé à la racine de l'ISO par builder/modules/43-autounattend.sh. Windows Setup (WinPE)
   cherche automatiquement ce fichier à la racine du média de boot — mécanisme Microsoft
   standard et documenté (schéma "unattend" officiel), pas un patch.
@@ -11,14 +11,14 @@
     absent de cette ISO), accepte l'EULA (UserData/AcceptEula), sélectionne l'index WIM 1
     automatiquement (saute l'écran "Choisissez le système d'exploitation à installer").
   - Passe oobeSystem : saute les écrans compte Microsoft/OEM/Wi-Fi obligatoires à l'OOBE,
-    crée un compte LOCAL "Furax" (administrateur), fuseau horaire Europe/Paris.
+    crée un compte LOCAL "User" (administrateur), fuseau horaire Europe/Paris.
 
   Ce que ce fichier NE fait PAS :
   - Il ne partitionne PAS le disque à ta place (pas de section <DiskConfiguration>) —
     l'écran de sélection du disque/partition reste affiché, volontairement : c'est le
     seul écran où une automatisation à l'aveugle serait dangereuse (mauvais disque =
     perte de données), donc laissé à l'utilisateur.
-  - Il ne définit PAS de mot de passe pour le compte "Furax" (aucun mot de passe en clair
+  - Il ne définit PAS de mot de passe pour le compte "User" (aucun mot de passe en clair
     stocké dans ce repo public) — Windows demandera d'en définir un à la première
     connexion, ou le compte restera sans mot de passe selon la configuration Windows.
     Modifie <Password> toi-même si tu veux un mot de passe pré-rempli (déconseillé dans
@@ -93,9 +93,9 @@
       <UserAccounts>
         <LocalAccounts>
           <LocalAccount wcm:action="add">
-            <Name>Furax</Name>
+            <Name>User</Name>
             <Group>Administrators</Group>
-            <DisplayName>Furax</DisplayName>
+            <DisplayName>User</DisplayName>
           </LocalAccount>
         </LocalAccounts>
       </UserAccounts>

@@ -2,9 +2,9 @@ using System;
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
-using FuraxTaskbar.Native;
+using Taskbar.Native;
 
-namespace FuraxTaskbar.Pills;
+namespace Taskbar.Pills;
 
 /// <summary>
 /// Pilule centrale : Démarrer / Recherche / Vue des tâches / Widgets / apps épinglées.
@@ -46,7 +46,7 @@ public sealed class DockPill : PillWindow
     /// défaut (HKLM\...\WindowsCopilot\TurnOffWindowsCopilot=1, voir 47-privacy-
     /// performance.sh). Sur un build avec ce réglage actif, ce bouton ne lancera rien tant
     /// que l'utilisateur n'a pas retiré cette policy lui-même (Paramètres, ou en lançant
-    /// scripts/rollback/Rollback-FuraxWindows12.ps1 qui la supprime). On ne contourne PAS
+    /// scripts/rollback/Rollback-Windows12.ps1 qui la supprime). On ne contourne PAS
     /// silencieusement ce réglage depuis l'app — un bouton qui réactiverait une policy
     /// HKLM à l'insu de l'utilisateur serait exactement le genre de comportement que ce
     /// projet refuse.

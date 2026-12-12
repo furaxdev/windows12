@@ -17,7 +17,7 @@ features:
   # Voir builder/modules/44-installer-background.sh.
   installer_background: true
   # Dépose autounattend.xml à la racine de l'ISO : accepte l'EULA, saute la
-  # sélection d'édition (index 1), compte local "Furax" à l'OOBE (pas de compte
+  # sélection d'édition (index 1), compte local "User" à l'OOBE (pas de compte
   # Microsoft forcé), saute les écrans Wi-Fi/OEM obligatoires. Voir
   # builder/modules/43-autounattend.sh. Comportement réel au boot UNCONFIRMED
   # (jamais testé sur un vrai Windows Setup dans cet environnement).
@@ -37,12 +37,12 @@ features:
   # Voir builder/modules/47-privacy-performance.sh.
   privacy_performance: true
   # EXPERIMENTAL / UNTESTED (rendu visuel) — barre des tâches "pilule flottante" maison
-  # (apps/furax-taskbar/, C#/.NET, PAS de Windhawk/outil tiers). Désactivé par défaut :
+  # (apps/taskbar/, C#/.NET, PAS de Windhawk/outil tiers). Désactivé par défaut :
   # compilation+dépôt vérifiés, mais le rendu réel sur un Windows démarré ne l'est pas.
   # Voir ui/taskbar/EXPERIMENTAL-floating-pill/README.md avant de l'activer.
   taskbar_floating_pill_experimental: false
   # EXPERIMENTAL / UNTESTED (rendu visuel) — écran accueil maison avant le vrai Setup
-  # (apps/furax-setup-wizard/, C#/.NET, PAS de patch de bootmgr/winload/setup.exe).
+  # (apps/setup-wizard/, C#/.NET, PAS de patch de bootmgr/winload/setup.exe).
   # Désactivé par défaut : compilation+dépôt vérifiés, rendu réel au boot non vérifié.
   # Voir docs/FEATURES.md et builder/modules/44b-setup-wizard.sh avant de l'activer.
   setup_wizard_experimental: false

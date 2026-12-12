@@ -6,10 +6,10 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
-namespace FuraxSetupWizard;
+namespace SetupWizard;
 
 /// <summary>
-/// Écran de bienvenue Furax affiché AVANT le vrai Windows Setup (backlog #6-bis, demande
+/// Écran de bienvenue affiché AVANT le vrai Windows Setup (backlog #6-bis, demande
 /// explicite de l'utilisateur du 26/09/2026 : "l'UI, pas l'exe système" — cette app est
 /// UNIQUEMENT une fenêtre d'accueil, elle ne partitionne rien, ne formate rien, n'installe
 /// rien. Le vrai moteur d'installation reste intégralement celui de Microsoft
@@ -126,7 +126,7 @@ public static class Program
             WindowState = WindowState.Maximized,
             Topmost = true,
             ResizeMode = ResizeMode.NoResize,
-            Title = "Furax Windows 12",
+            Title = "Windows 12",
         };
     }
 

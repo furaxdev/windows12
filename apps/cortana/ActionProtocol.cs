@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 
-namespace FuraxCortana;
+namespace Cortana;
 
 /// <summary>Type d'action que le modèle peut demander. Liste FERMÉE et volontairement
 /// restreinte — le modèle ne peut PAS inventer un type d'action arbitraire, seulement

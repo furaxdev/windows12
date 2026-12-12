@@ -1,17 +1,17 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace FuraxTaskbar.Native;
+namespace Taskbar.Native;
 
 // P/Invoke vers des API Win32 STANDARD et publiquement documentées (aucune API interne/non
 // documentée, aucun hook mémoire dans explorer.exe — contrairement à un patch de shell tiers
 // type Windhawk). Chaque appel a un usage précis et limité :
-//   - FindWindow/ShowWindow "Shell_TrayWnd" : masque/réaffiche la VRAIE barre des tâches
-//     Windows (elle continue d'exister, juste cachée — rien n'est désinstallé ni patché).
-//   - keybd_event (VK_LWIN) : simule un appui sur la touche Windows, exactement comme si
-//     l'utilisateur l'avait pressée, pour ouvrir le vrai Menu Démarrer/la vraie Recherche.
-//   - DwmSetWindowAttribute / DwmExtendFrameIntoClientArea : effets de flou/matériau natifs
-//     Windows 11 (Mica/Acrylic), mêmes API que n'importe quelle app native utiliserait.
+// - FindWindow/ShowWindow "Shell_TrayWnd" : masque/réaffiche la VRAIE barre des tâches
+// Windows (elle continue d'exister, juste cachée — rien n'est désinstallé ni patché).
+// - keybd_event (VK_LWIN) : simule un appui sur la touche Windows, exactement comme si
+// l'utilisateur l'avait pressée, pour ouvrir le vrai Menu Démarrer/la vraie Recherche.
+// - DwmSetWindowAttribute / DwmExtendFrameIntoClientArea : effets de flou/matériau natifs
+// Windows 11 (Mica/Acrylic), mêmes API que n'importe quelle app native utiliserait.
 internal static class NativeMethods
 {
     private const string TaskbarClassName = "Shell_TrayWnd";

@@ -2,9 +2,9 @@ using System;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
-using FuraxTaskbar.Native;
+using Taskbar.Native;
 
-namespace FuraxTaskbar;
+namespace Taskbar;
 
 /// <summary>
 /// Fenêtre de base pour chaque pilule flottante : sans bordure, toujours au-dessus,

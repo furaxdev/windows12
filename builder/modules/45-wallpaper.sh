@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
 # 45-wallpaper.sh — remplace le fond d'écran par défaut du bureau par l'asset du design
-# system Furax (assets/wallpapers/), et configure le profil utilisateur par défaut pour
+# system (assets/wallpapers/), et configure le profil utilisateur par défaut pour
 # l'utiliser (Fill, sans mosaïque) dès la création d'un nouveau compte.
 #
 # Ce que ce module fait réellement (vérifié, pas supposé) :
 # - remplace Windows/Web/Wallpaper/Windows/img0.jpg (fond d'écran par défaut du bureau
-#   sous Windows 11 — confirmé présent à ce chemin exact en inspectant une vraie ISO
-#   Windows 11 25H2 avec `wimlib-imagex dir`), redimensionné en "cover fit" à la même
-#   résolution que l'original (pas de déformation) ;
+# sous Windows 11 — confirmé présent à ce chemin exact en inspectant une vraie ISO
+# Windows 11 25H2 avec `wimlib-imagex dir`), redimensionné en "cover fit" à la même
+# résolution que l'original (pas de déformation) ;
 # - sauvegarde l'original en img0_stock_original.jpg avant de l'écraser ;
 # - édite HKCU\Control Panel\Desktop dans la ruche NTUSER.DAT du profil "Default"
-#   (Users/Default/NTUSER.DAT, présente et confirmée dans une vraie ISO Windows 11 25H2)
-#   pour que les NOUVEAUX comptes créés à l'OOBE héritent de ce fond d'écran en mode
-#   "Remplir" (WallpaperStyle=10), sans répétition (TileWallpaper=0).
+# (Users/Default/NTUSER.DAT, présente et confirmée dans une vraie ISO Windows 11 25H2)
+# pour que les NOUVEAUX comptes créés à l'OOBE héritent de ce fond d'écran en mode
+# "Remplir" (WallpaperStyle=10), sans répétition (TileWallpaper=0).
 #
 # Ce que ce module NE fait PAS : il ne touche pas à l'écran de verrouillage (img19.jpg,
 # LogonUI — composants plus fermés, voir docs/FEATURES.md) ni à la couleur d'accentuation.
