@@ -10,8 +10,32 @@
     EnglishInternational — mettre une autre UILanguage nécessiterait un pack de langue
     absent de cette ISO), accepte l'EULA (UserData/AcceptEula), sélectionne l'index WIM 1
     automatiquement (saute l'écran "Choisissez le système d'exploitation à installer").
+  - Passe windowsPE : écrit les clés LabConfig (voir plus bas) pour contourner la
+    vérification matérielle (TPM 2.0 / Secure Boot / RAM / CPU) — mécanisme documenté par
+    Microsoft lui-même (support.microsoft.com, méthode registre pour installer Windows 11
+    sur du matériel non supporté), PAS un patch de setup.exe : ce sont des clés registre que
+    le Setup lit lui-même pendant son propre déroulement normal.
   - Passe oobeSystem : saute les écrans compte Microsoft/OEM/Wi-Fi obligatoires à l'OOBE,
     crée un compte LOCAL "User" (administrateur), fuseau horaire Europe/Paris.
+
+  ⚠️ LabConfig (demande explicite de FuraxDev, 12/12/2026 : "on enlève le TPM / secure
+  boot temporairement pr les tests") :
+  - HKLM\SYSTEM\Setup\LabConfig\BypassTPMCheck=1, BypassSecureBootCheck=1, BypassRAMCheck=1,
+    BypassStorageCheck=1, BypassCPUCheck=1 — écrits via RunSynchronousCommand (reg.exe) dans
+    la passe windowsPE, AVANT que Setup ne lance sa vérification matérielle. Mécanisme
+    documenté par Microsoft (pas une astuce communautaire non officielle ni un patch de
+    binaire) : https://support.microsoft.com/windows/ways-to-install-windows-11-
+    e0edbbfb-cfc5-4011-868b-2ce77ac7c70e — section "Installation via le registre".
+  - Utilité réelle pour CE projet : permet de tester le build dans QEMU (ce sandbox n'émule
+    pas de vTPM) ou dans VirtualBox (TPM 2.0 pas toujours configuré par défaut), en plus de
+    couvrir du vrai matériel ancien qui n'a pas de puce TPM 2.0.
+  - Sur du matériel qui a déjà TPM 2.0 + Secure Boot (la grande majorité des PC récents),
+    ces clés n'ont AUCUN effet négatif : le Setup les ignore simplement puisque le matériel
+    passe déjà la vraie vérification sans en avoir besoin.
+  - Ne contourne PAS Secure Boot au niveau firmware/boot réel (ça resterait une vraie
+    vulnérabilité de sécurité) : uniquement la VÉRIFICATION de compatibilité faite par
+    Setup lui-même avant d'installer. BitLocker/Secure Boot fonctionnent normalement une
+    fois Windows installé si le matériel les supporte réellement.
 
   Ce que ce fichier NE fait PAS :
   - Il ne partitionne PAS le disque à ta place (pas de section <DiskConfiguration>) —
@@ -61,6 +85,28 @@
       <UserData>
         <AcceptEula>true</AcceptEula>
       </UserData>
+      <RunSynchronous>
+        <RunSynchronousCommand wcm:action="add">
+          <Order>1</Order>
+          <Path>reg.exe add HKLM\SYSTEM\Setup\LabConfig /v BypassTPMCheck /t REG_DWORD /d 1 /f</Path>
+        </RunSynchronousCommand>
+        <RunSynchronousCommand wcm:action="add">
+          <Order>2</Order>
+          <Path>reg.exe add HKLM\SYSTEM\Setup\LabConfig /v BypassSecureBootCheck /t REG_DWORD /d 1 /f</Path>
+        </RunSynchronousCommand>
+        <RunSynchronousCommand wcm:action="add">
+          <Order>3</Order>
+          <Path>reg.exe add HKLM\SYSTEM\Setup\LabConfig /v BypassRAMCheck /t REG_DWORD /d 1 /f</Path>
+        </RunSynchronousCommand>
+        <RunSynchronousCommand wcm:action="add">
+          <Order>4</Order>
+          <Path>reg.exe add HKLM\SYSTEM\Setup\LabConfig /v BypassStorageCheck /t REG_DWORD /d 1 /f</Path>
+        </RunSynchronousCommand>
+        <RunSynchronousCommand wcm:action="add">
+          <Order>5</Order>
+          <Path>reg.exe add HKLM\SYSTEM\Setup\LabConfig /v BypassCPUCheck /t REG_DWORD /d 1 /f</Path>
+        </RunSynchronousCommand>
+      </RunSynchronous>
       <ImageInstall>
         <OSImage>
           <InstallFrom>
