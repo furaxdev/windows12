@@ -8,12 +8,12 @@
 # HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce
 # Windows12FirstLogon = powershell.exe -NoProfile -ExecutionPolicy Bypass
 # -WindowStyle Hidden -File "C:\Windows12\first-logon\
-# FirstLogon-.ps1"
+# FirstLogon.ps1"
 # Windows exécute cette commande au prochain login utilisateur PUIS supprime lui-même
 # l'entrée RunOnce — natif, pas de logique de nettoyage à écrire côté.
 #
 # Ce module dépose AUSSI scripts/reapply/Reapply-Windows12.ps1 (simple copie de
-# fichier, même mécanisme). FirstLogon-.ps1 enregistre, lui, une tâche planifiée
+# fichier, même mécanisme). FirstLogon.ps1 enregistre, lui, une tâche planifiée
 # PERSISTANTE (pas RunOnce) qui rejoue ce script à chaque login + une fois par jour — pour
 # que les réglages registre survivent à une mise à jour Windows qui les écraserait.
 # Demande explicite de l'utilisateur (FuraxDev, 25/09/2026) : accepte le compromis que
@@ -65,7 +65,7 @@ module_41_first_logon() {
 
   mkdir -p "$script_dest_dir" "$reapply_dest_dir"
   cp -r "$script_src_dir"/* "$script_dest_dir"/
-  log_info "Script déposé : C:\\Windows12\\first-logon\\FirstLogon-.ps1"
+  log_info "Script déposé : C:\\Windows12\\first-logon\\FirstLogon.ps1"
   if [[ -d "$reapply_src_dir" ]]; then
     cp -r "$reapply_src_dir"/* "$reapply_dest_dir"/
     log_info "Script déposé : C:\\Windows12\\reapply\\Reapply-Windows12.ps1"
@@ -73,7 +73,7 @@ module_41_first_logon() {
     log_warn "Dossier source du script de réapplication introuvable ($reapply_src_dir) — non déposé."
   fi
 
-  local runonce_cmd='powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "C:\Windows12\first-logon\FirstLogon-.ps1"'
+  local runonce_cmd='powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "C:\Windows12\first-logon\FirstLogon.ps1"'
   if ${HIVEX_PYTHON:-/usr/bin/python3.12} "$BUILDER_DIR/tools/hivex_set_value.py" "$software_hive" \
       'Microsoft\Windows\CurrentVersion\RunOnce' "Windows12FirstLogon" "string" "$runonce_cmd" \
       --create-keys >>"$LOG_FILE" 2>&1; then

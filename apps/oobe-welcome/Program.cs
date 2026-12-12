@@ -54,7 +54,7 @@ internal static class OobeChrome
         var background = WallpaperAssets.LoadBrush("wallpaper-0-primary.jpg");
 
         var root = new Grid();
-        root.Background = background ?? new SolidColorBrush(Color.FromRgb(0x14, 0x10, 0x24));
+        root.Background = (Brush?)background ?? new SolidColorBrush(Color.FromRgb(0x14, 0x10, 0x24));
 
         host = new ContentControl
         {

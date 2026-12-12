@@ -6,8 +6,8 @@
 
 .DESCRIPTION
     - Crée un point de restauration système ("Windows 12 Beta - post-install"),
-      pour que l'utilisateur puisse revenir en arrière facilement même sans le rollback
-      applicatif (backlog #79).
+      pour que l'utilisateur puisse revenir en arrière facilement via la restauration
+      système native de Windows (backlog #79).
     - Affiche un message de bienvenue ponctuel (backlog #77).
     - Enregistre une tâche planifiée de nettoyage des fichiers temporaires (backlog #84).
       Le backlog envisageait une fréquence "mensuelle" ; le déclencheur `-Monthly` n'existe
@@ -20,7 +20,7 @@
       (thème, branding, confidentialité...) à chaque login + une fois par jour.
       Demande explicite de l'utilisateur (FuraxDev, 25/09/2026) : une mise à jour Windows
       peut réinitialiser des clés de policy/registre ; plutôt que de laisser l'utilisateur
-      relancer un rollback/reconfiguration à la main, cette tâche rejoue automatiquement
+      reconfigurer à la main, cette tâche rejoue automatiquement
       scripts/reapply/Reapply-Windows12.ps1 (voir ce fichier pour le détail des
       valeurs). Compromis assumé : ce mécanisme peut casser à une future version de
       Windows et devoir être réécrit — accepté en échange de l'automatisation.
@@ -40,19 +40,28 @@ try {
 }
 
 try {
-    Add-Type -AssemblyName System.Windows.Forms -ErrorAction Stop
-    [System.Windows.Forms.MessageBox]::Show(
-        "Bienvenue sur Windows 12 Beta !`n`n" +
-        "Projet de customisation par FuraxDev, base Windows 11 officielle.`n" +
-        "Un raccourci de rollback est disponible sur le Bureau si tu veux annuler" +
-        " les personnalisations (fond d'ecran, theme, etc.).",
-        "Windows 12 Beta",
-        [System.Windows.Forms.MessageBoxButtons]::OK,
-        [System.Windows.Forms.MessageBoxIcon]::Information
-    ) | Out-Null
+    $oobeWelcomeExe = "C:\Windows12\oobe-welcome\OobeWelcome.exe"
+    if (Test-Path $oobeWelcomeExe) {
+        # Notre propre "OOBE" (apps/oobe-welcome, flag oobe_welcome_experimental) : plusieurs
+        # écrans stylisés (Bienvenue / Personnaliser / Merci), affichés APRÈS que le vrai
+        # OOBE Windows (invisible grâce à autounattend.xml) ait déjà créé le compte. Lancé
+        # avec -Wait : au login suivant la fenêtre RunOnce doit avoir disparu, donc on
+        # attend que l'utilisateur ferme cette app avant de continuer les étapes suivantes.
+        Start-Process -FilePath $oobeWelcomeExe -Wait -ErrorAction Stop
+    } else {
+        Add-Type -AssemblyName System.Windows.Forms -ErrorAction Stop
+        [System.Windows.Forms.MessageBox]::Show(
+            "Bienvenue sur Windows 12 Beta !`n`n" +
+            "Projet de customisation par FuraxDev, base Windows 11 officielle.",
+            "Windows 12 Beta",
+            [System.Windows.Forms.MessageBoxButtons]::OK,
+            [System.Windows.Forms.MessageBoxIcon]::Information
+        ) | Out-Null
+    }
 } catch {
-    # Non-fatal : environnement sans assembly WinForms disponible (rare), on n'empêche
-    # jamais l'ouverture de session pour un message de bienvenue.
+    # Non-fatal : échec de lancement de OobeWelcome.exe ou environnement sans assembly
+    # WinForms disponible (rare) — on n'empêche jamais l'ouverture de session pour un
+    # écran de bienvenue.
 }
 
 try {
