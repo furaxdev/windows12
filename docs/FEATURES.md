@@ -284,6 +284,38 @@ ce document). Portée volontairement minimale : titre de fenêtre + barre de pro
 uniquement, jamais le moteur d'installation lui-même (partitionnement, copie de fichiers,
 etc.), jamais la chaîne de boot (bootmgr/winload/BCD/EFI, toujours exclue).
 
+## 🎨 Restyle CSS du vrai OOBE (CloudExperienceHost) — ⚠️ risque le plus élevé du projet (nouvelle techno, 13/12/2026)
+
+Seconde moitié du plan validé par FuraxDev ("Aze") en parallèle du restyle de `setup.exe`.
+Contrairement à `SystemSettings.exe` (ressources `.pri` compilées, aucun raccourci trouvé),
+investigation réelle a confirmé que le VRAI OOBE Windows (`Microsoft.Windows.
+CloudExperienceHost`, trouvé dans `install.wim` à `Windows/SystemApps/...`) est une
+application web (HTML/CSS/JS) empaquetée en AppX système — son fond d'écran et sa couleur
+d'accent sont dans un vrai fichier texte CSS (`css/oobe-desktop.css`), éditable librement
+(contrairement aux patchs PE, un fichier texte n'a pas de contrainte de longueur).
+
+| Fonctionnalité | État | Faisabilité | Implémentation |
+|---|---|---|---|
+| Dégradé "Bleu nuit -> Violet" en fond (remplace le bleu uni `#005a9e` stock) + accent cohérent (remplace `#0078D4` sur bouton principal/anneau de focus/barre de progression/lien) | `PARTIAL` (CSS patché et **réellement rendu** via Chromium/Playwright — le vrai moteur de rendu HTML/CSS, pas une simulation — dégradé + bouton accent corrects, 265 règles CSS reconnues sans erreur), rendu réel au boot Windows `UNCONFIRMED` | Faible pour l'édition elle-même, **risque élevé pour l'intégrité du paquet** (voir ci-dessous) | `builder/tools/patch_oobe_css.py` : remplace les 2 fonds unis et les 4 usages de l'accent, mêmes teintes que `apps/oobe-welcome/Screens/Personalize.cs` ("Bleu nuit" #3B4EE0 / "Violet" #A78BFA), cohérent avec le "dégradé magenta/bleu" du concept vidéo. |
+| Intégration pipeline | `IMPLEMENTED` (mécanisme) | Facile | `builder/modules/48k-oobe-css-restyle-experimental.sh`, opère sur `$MOUNT_DIR` (install.wim monté, module 30) — testé en isolation avec les vrais fichiers extraits du paquet réel (cas nominal + `$MOUNT_DIR` absent + paquet absent + `--dry-run`, les 4 passent). |
+
+**⚠️ Pourquoi c'est le risque le plus élevé du projet, honnêtement :** le paquet
+`Microsoft.Windows.CloudExperienceHost` est un AppX **signé** (`AppxSignature.p7x`
+présent) avec une table de hachage par bloc (`AppxBlockMap.xml`). Modifier le CSS rend
+ces deux fichiers incohérents avec le contenu réel — et il est **structurellement
+impossible** de produire une signature Microsoft valide de remplacement (nécessiterait
+leur clé privée). Ni `AppxBlockMap.xml` ni `AppxSignature.p7x` ne sont régénérés : ils
+restent tels quels, désormais invalides pour quiconque les vérifierait. Conséquence
+honnêtement **inconnue** (aucun précédent établi trouvé) : si Windows applique un contrôle
+d'intégrité strict à ce composant précis lors de son lancement, l'écran pourrait refuser de
+s'afficher ou l'installation rester bloquée à cette étape précise — à la différence de nos
+propres apps (`apps/settings`, `apps/oobe-welcome`), où un échec n'empêche jamais
+l'installation de se terminer.
+
+Flag de profil `oobe_css_restyle_experimental`, désactivé par défaut partout. **À tester
+UNIQUEMENT sur un instantané de VM jetable, jamais sur une installation réelle en cours ni
+sur du matériel physique.**
+
 
 
 Liste de fonctionnalités/idées supplémentaires envisageables pour le projet, au-delà de ce qui est directement inspiré de la vidéo concept. **Aucune de ces lignes n'est implémentée** sauf mention contraire — c'est un backlog de brainstorm, pas un plan engagé. Chaque catégorie suit la même règle d'honnêteté que le reste du document.
