@@ -249,6 +249,41 @@ jamais une interception ni un remplacement du vrai Win+I.
 
 Flag de profil `settings_experimental`, désactivé par défaut partout. Module : `builder/modules/48i-settings-experimental.sh`.
 
+## 🧩 Restyle de setup.exe (le vrai) — texte de la barre de progression (nouvelle techno, 13/12/2026)
+
+Demande explicite de FuraxDev ("Mais ducoup vu que c légal on peux modifier les fichiers
+(obbe.exe, setup.exe..) vu que c autorisé si c pa revendu (en + je teste tjrs en VM)",
+confirmé par "Aze"). Contrairement à `SystemSettings.exe`/`oobe.exe` (ressources `.pri`
+compilées, aucun raccourci texte clair trouvé), investigation réelle (`pefile`) a confirmé
+que `sources/setup.exe` (le vrai moteur d'installation, 345 624 octets) contient une table
+`RT_STRING` Win32 classique (STRINGTABLE), éditable par le même principe déjà validé dans
+le labo de debranding "aggressive" : remplacement à **longueur UTF-16 strictement
+identique**, aucun décalage d'offset, aucune table à recalculer.
+
+Constat important fait en cours de route : l'ISO étant fr-fr, Windows affiche en priorité
+le texte de `sources/fr-FR/Setup.exe.mui` (ressource localisée), pas celui de `setup.exe`
+lui-même — patcher uniquement l'anglais n'aurait eu aucun effet visible sur cette image.
+Les deux fichiers ont donc été patchés.
+
+| Fonctionnalité | État | Faisabilité | Implémentation |
+|---|---|---|---|
+| Restyle de `sources/setup.exe` (5 chaines : "Please wait"/"Setup is copying temporary files"/"Setup is starting"/"Install Windows" x2) | `PARTIAL` (patch appliqué + re-parsé par `pefile` sans avertissement, taille fichier identique au octet près), rendu réel au boot `UNCONFIRMED` | Faible (méthode éprouvée) | `builder/tools/patch_setup_strings.py` : localise chaque chaine dans la vraie table `RT_STRING` via `pefile`, remplace en place par un texte de même longueur UTF-16 exacte (ex. "Install Windows" (15) -> "Install Win 12." (15)). Seules les chaines visibles en usage normal sont touchées — les 22 messages d'erreur (ID 501-560 restants) sont volontairement laissés intacts (hors-scope, trop risqué à traduire/vérifier sans pouvoir déclencher l'erreur réelle). |
+| Restyle de `sources/fr-FR/Setup.exe.mui` (4 chaines françaises, dont "Installer Windows" en double occurrence) | `PARTIAL` (patch appliqué, taille identique), rendu réel au boot `UNCONFIRMED` | Faible | `builder/tools/patch_setup_mui_strings.py` : la table `RT_STRING` de ce `.mui` n'est **pas** une STRINGTABLE Win32 "pure" (confirmé en tentant un parsing par bloc, qui produit un résultat illisible mêlant texte et métadonnées binaires) — plutôt que de modéliser ce format non documenté, le patch cherche directement la séquence d'octets UTF-16LE exacte de chaque chaine française connue et la remplace par une chaine de même longueur. |
+| Intégration pipeline | `IMPLEMENTED` (mécanisme) | Facile | `builder/modules/48j-setup-exe-restyle-experimental.sh`, opère directement sur `$EXTRACT_DIR` (fichiers ISO en clair, pas besoin que `install.wim` soit monté) — testé en isolation avec de vrais fichiers extraits de l'ISO officielle (cas nominal + `setup.exe` absent + `$EXTRACT_DIR` absent + `--dry-run`, les 4 passent). |
+
+**Signatures Authenticode** (vérifié `osslsigncode verify`) :
+- `sources/setup.exe` porte une vraie signature Microsoft (SHA256, horodatage valide) —
+  **invalidée par ce patch**, risque assumé, identique au compromis déjà accepté dans le
+  labo de debranding "aggressive" (`docs/AGGRESSIVE_DEBRANDING_LAB.md`).
+- `sources/fr-FR/Setup.exe.mui` **n'est pas signé** à l'origine (confirmé sur le fichier
+  non modifié : "No signature found") — aucune invalidation pour ce fichier précis.
+
+Flag de profil `setup_exe_restyle_experimental`, désactivé par défaut partout (absent de
+tous les profils YAML existants, comme toutes les autres fonctionnalités `EXPERIMENTAL` de
+ce document). Portée volontairement minimale : titre de fenêtre + barre de progression
+uniquement, jamais le moteur d'installation lui-même (partitionnement, copie de fichiers,
+etc.), jamais la chaîne de boot (bootmgr/winload/BCD/EFI, toujours exclue).
+
 
 
 Liste de fonctionnalités/idées supplémentaires envisageables pour le projet, au-delà de ce qui est directement inspiré de la vidéo concept. **Aucune de ces lignes n'est implémentée** sauf mention contraire — c'est un backlog de brainstorm, pas un plan engagé. Chaque catégorie suit la même règle d'honnêteté que le reste du document.
