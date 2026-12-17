@@ -22,14 +22,14 @@ from __future__ import annotations
 import sys
 
 REPLACEMENTS = {
-    "Veuillez patienter": "Win 12 démarre ici",
+    "Veuillez patienter": "Windows 12 arrive.",
     "Le programme d’installation copie les fichiers temporaires": (
         "Windows 12 copie actuellement les fichiers temporaires ici"
     ),
     "Démarrage du programme d’installation": (
-        "Démarrage de l’installeur Furax Win12"
+        "Démarrage de l’installeur Windows 12."
     ),
-    "Installer Windows": "Installer Win 12.",
+    "Installer Windows": "Lancer Windows 12",
 }
 
 

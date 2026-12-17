@@ -18,11 +18,11 @@ import sys
 import pefile
 
 REPLACEMENTS = {
-    400: "Win12 ready",
+    400: "Windows 12!",
     401: "Windows 12 is copying the files.",
-    402: "Win12 is starting",
-    502: "Install Win 12.",
-    550: "Install Win 12.",
+    402: "Windows 12 starts",
+    502: "Get Windows 12.",
+    550: "Get Windows 12.",
 }
 
 RT_STRING = pefile.RESOURCE_TYPE["RT_STRING"]
