@@ -103,6 +103,9 @@ internal static class Personalize
             };
             thumb.MouseLeftButtonUp += (_, _) =>
             {
+                // Aperçu EN DIRECT de la fenêtre (vidéo 04:03), en plus du vrai fond
+                // d'écran Windows appliqué via SystemParametersInfo ci-dessous.
+                if (brush is not null) OobeChrome.SetPreviewBackground(brush);
                 var path = NativeMethods.ExtractEmbeddedImage(logicalName);
                 if (path is not null) NativeMethods.SetWallpaper(path);
                 foreach (var child in wallpaperGrid.Children)

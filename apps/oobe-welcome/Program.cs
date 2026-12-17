@@ -37,10 +37,36 @@ public static class Program
         };
 
         var window = OobeChrome.BuildWindow(out var host);
-        host.Content = Screens.Welcome.Build(() => host.Content = Screens.Personalize.Build(
-            () => host.Content = Screens.ThankYou.Build(() => Application.Current.Shutdown())));
-
+        NavigateTo(host, 0);
         app.Run(window);
+    }
+
+    private static readonly Func<ContentControl, int, UIElement>[] Steps =
+    {
+        (host, i) => Screens.Welcome.Build(() => NavigateTo(host, i + 1)),
+        (host, i) => Screens.DeviceName.Build(() => NavigateTo(host, i + 1)),
+        (host, i) => Screens.Region.Build(() => NavigateTo(host, i + 1)),
+        (host, i) => Screens.Keyboard.Build(() => NavigateTo(host, i + 1)),
+        (host, i) => Screens.AccountType.Build(() => NavigateTo(host, i + 1)),
+        (host, i) => Screens.Personalize.Build(() => NavigateTo(host, i + 1)),
+        (host, i) => Screens.Account.Build(() => NavigateTo(host, i + 1)),
+        (host, i) => Screens.Pin.Build(() => NavigateTo(host, i + 1)),
+        (host, i) => Screens.Biometrics.Build(() => NavigateTo(host, i + 1)),
+        (host, i) => Screens.Restore.Build(() => NavigateTo(host, i + 1)),
+        (host, i) => Screens.CustomizeExperience.Build(() => NavigateTo(host, i + 1)),
+        (host, i) => Screens.OneDrive.Build(() => NavigateTo(host, i + 1)),
+        (host, i) => Screens.M365Trial.Build(() => NavigateTo(host, i + 1)),
+        (host, i) => Screens.ThankYou.Build(() => Application.Current.Shutdown()),
+    };
+
+    private static void NavigateTo(ContentControl host, int index)
+    {
+        if (index < 0 || index >= Steps.Length)
+        {
+            Application.Current.Shutdown();
+            return;
+        }
+        host.Content = Steps[index](host, index);
     }
 }
 
@@ -49,12 +75,15 @@ public static class Program
 /// </summary>
 internal static class OobeChrome
 {
+    private static Grid? _root;
+
     public static Window BuildWindow(out ContentControl host)
     {
         var background = WallpaperAssets.LoadBrush("wallpaper-0-primary.jpg");
 
         var root = new Grid();
         root.Background = (Brush?)background ?? new SolidColorBrush(Color.FromRgb(0x14, 0x10, 0x24));
+        _root = root;
 
         host = new ContentControl
         {
@@ -74,6 +103,26 @@ internal static class OobeChrome
         };
         return window;
     }
+
+    /// <summary>Change le fond de la fenêtre EN DIRECT (vidéo 04:03 : le fond bascule
+    /// pendant la prévisualisation du thème, pas juste un aperçu dans une vignette).
+    /// N'applique PAS le vrai fond d'écran Windows — ça reste le rôle de
+    /// NativeMethods.SetWallpaper, appelé séparément.</summary>
+    public static void SetPreviewBackground(Brush brush)
+    {
+        if (_root is not null) _root.Background = brush;
+    }
+
+    public static TextBox TextField(string placeholderTooltip = "") => new()
+    {
+        FontSize = 16,
+        Padding = new Thickness(10),
+        Margin = new Thickness(0, 0, 0, 16),
+        Background = new SolidColorBrush(Color.FromArgb(0x22, 0xFF, 0xFF, 0xFF)),
+        Foreground = Brushes.White,
+        BorderBrush = new SolidColorBrush(Color.FromArgb(0x55, 0xFF, 0xFF, 0xFF)),
+        ToolTip = placeholderTooltip,
+    };
 
     public static Border Card(double width = 640)
     {
