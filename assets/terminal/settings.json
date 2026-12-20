@@ -1,0 +1,44 @@
+{
+    "$help": "https://aka.ms/terminal-documentation",
+    "$schema": "https://aka.ms/terminal-profiles-schema",
+    "defaultProfile": "{61c54bbd-c2c6-5271-96e7-009a87ff44bf}",
+    "theme": "dark",
+    "profiles": {
+        "defaults": {
+            "colorScheme": "Windows 12",
+            "font": {
+                "face": "Cascadia Mono",
+                "size": 11
+            },
+            "opacity": 85,
+            "useAcrylic": true
+        },
+        "list": []
+    },
+    "schemes": [
+        {
+            "name": "Windows 12",
+            "background": "#14101F",
+            "foreground": "#F2F0FF",
+            "cursorColor": "#FFFFFF",
+            "selectionBackground": "#3B4EE0",
+            "black": "#14101F",
+            "red": "#F472B6",
+            "green": "#2DD4BF",
+            "yellow": "#F4C772",
+            "blue": "#3B4EE0",
+            "purple": "#A78BFA",
+            "cyan": "#2DD4BF",
+            "white": "#F2F0FF",
+            "brightBlack": "#55506B",
+            "brightRed": "#FF8FC7",
+            "brightGreen": "#5FEEDC",
+            "brightYellow": "#FFDD94",
+            "brightBlue": "#6B7AF2",
+            "brightPurple": "#C3B2FF",
+            "brightCyan": "#5FEEDC",
+            "brightWhite": "#FFFFFF"
+        }
+    ],
+    "actions": []
+}
