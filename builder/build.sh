@@ -238,6 +238,11 @@ if grep -q '^\s*screensaver_experimental:\s*true' "$PROFILE_FILE"; then
 else
   FEATURE_SCREENSAVER_EXPERIMENTAL=0
 fi
+if grep -q '^\s*health_report_experimental:\s*true' "$PROFILE_FILE"; then
+  FEATURE_HEALTH_REPORT_EXPERIMENTAL=1
+else
+  FEATURE_HEALTH_REPORT_EXPERIMENTAL=0
+fi
 log_info "Feature trivial_marker (profil $PROFILE) : $FEATURE_TRIVIAL_MARKER"
 log_info "Feature wallpaper (profil $PROFILE) : $FEATURE_WALLPAPER"
 log_info "Feature installer_background (profil $PROFILE) : $FEATURE_INSTALLER_BACKGROUND"
@@ -261,6 +266,7 @@ log_info "Feature terminal_theme_experimental (profil $PROFILE) : $FEATURE_TERMI
 log_info "Feature custom_icons_experimental (profil $PROFILE) : $FEATURE_CUSTOM_ICONS_EXPERIMENTAL (EXPERIMENTAL — 5 icônes système procédurales (Corbeille/Ce PC/Fichiers/Réseau), mécanisme natif Explorer\\CLSID\\DefaultIcon, opt-in uniquement)"
 log_info "Feature startup_sound_experimental (profil $PROFILE) : $FEATURE_STARTUP_SOUND_EXPERIMENTAL (EXPERIMENTAL — son de démarrage synthétisé, mécanisme natif de thème sonore + policy DisableStartupSound, opt-in uniquement)"
 log_info "Feature screensaver_experimental (profil $PROFILE) : $FEATURE_SCREENSAVER_EXPERIMENTAL (EXPERIMENTAL — écran de veille .scr compilé (vagues animées), mécanisme natif SCRNSAVE.EXE, opt-in uniquement)"
+log_info "Feature health_report_experimental (profil $PROFILE) : $FEATURE_HEALTH_REPORT_EXPERIMENTAL (EXPERIMENTAL — app rapport de santé système (disque/RAM/CPU/température via WMI), opt-in uniquement)"
 log_info "Feature custom_cursor_experimental (profil $PROFILE) : $FEATURE_CUSTOM_CURSOR_EXPERIMENTAL (EXPERIMENTAL — curseur flèche reconstruit pixel par pixel depuis Windows_12.1.mp4, mécanisme natif Control Panel\\Cursors, seul le rôle Arrow est remplacé, opt-in uniquement)"
 
 # --- Pipeline ---
@@ -440,6 +446,13 @@ customize_one_image() {
   else
     log_step "48p-screensaver-experimental : SKIPPED (EXPERIMENTAL, désactivé par défaut/par le profil $PROFILE)"
     report_step "48p-screensaver-experimental" "SKIPPED" "expérimental, désactivé par défaut"
+  fi
+
+  if [[ "$FEATURE_HEALTH_REPORT_EXPERIMENTAL" -eq 1 ]]; then
+    module_48q_health_report_experimental
+  else
+    log_step "48q-health-report-experimental : SKIPPED (EXPERIMENTAL, désactivé par défaut/par le profil $PROFILE)"
+    report_step "48q-health-report-experimental" "SKIPPED" "expérimental, désactivé par défaut"
   fi
 
   module_50_unmount
