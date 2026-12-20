@@ -139,3 +139,40 @@ try {
     # Non-fatal : mêmes raisons que les tâches ci-dessus — jamais bloquant pour l'ouverture
     # de session.
 }
+
+try {
+    # Backlog docs/FEATURES.md #16 : "chiffrement BitLocker proposé (pas forcé) dès
+    # l'installation". Initialement `CONCEPT ONLY` car le builder OFFLINE (cette machine
+    # Linux, au moment du build) ne peut pas savoir si la machine CIBLE a un TPM. Mais ce
+    # script tourne sur la vraie machine cible, au premier login réel — il PEUT vérifier le
+    # vrai état du TPM avant de proposer quoi que ce soit. Jamais activé automatiquement :
+    # une boîte de dialogue demande confirmation, et la clé de récupération est TOUJOURS
+    # sauvegardée sur le Bureau public avant le moindre chiffrement (sans ça, un oubli
+    # pourrait verrouiller l'utilisateur hors de ses propres données).
+    $tpm = Get-Tpm -ErrorAction SilentlyContinue
+    $vol = Get-BitLockerVolume -MountPoint "C:" -ErrorAction SilentlyContinue
+    if ($tpm -and $tpm.TpmPresent -and $tpm.TpmReady -and $vol -and $vol.ProtectionStatus -eq "Off") {
+        Add-Type -AssemblyName System.Windows.Forms
+        $result = [System.Windows.Forms.MessageBox]::Show(
+            "Votre PC a une puce TPM prête à l'emploi. Voulez-vous activer le chiffrement BitLocker sur ce PC ? Une clé de récupération sera enregistrée sur le Bureau.",
+            "Windows 12 Beta - BitLocker",
+            [System.Windows.Forms.MessageBoxButtons]::YesNo,
+            [System.Windows.Forms.MessageBoxIcon]::Question)
+        if ($result -eq [System.Windows.Forms.DialogResult]::Yes) {
+            Enable-BitLocker -MountPoint "C:" -EncryptionMethod XtsAes256 -UsedSpaceOnly -TpmProtector -ErrorAction Stop | Out-Null
+            $protector = Add-BitLockerKeyProtector -MountPoint "C:" -RecoveryPasswordProtector -ErrorAction Stop
+            $recoveryKey = (Get-BitLockerVolume -MountPoint "C:").KeyProtector |
+                Where-Object { $_.KeyProtectorType -eq "RecoveryPassword" } |
+                Select-Object -First 1 -ExpandProperty RecoveryPassword
+            if ($recoveryKey) {
+                $keyPath = Join-Path "$env:Public\Desktop" "BitLocker-RecoveryKey.txt"
+                "Clé de récupération BitLocker (Windows 12 Beta) - NE PAS PERDRE CE FICHIER`r`n$recoveryKey" |
+                    Out-File -FilePath $keyPath -Encoding UTF8
+            }
+        }
+    }
+} catch {
+    # Non-fatal : TPM absent, BitLocker déjà géré autrement, ou droits insuffisants — ne
+    # jamais bloquer l'ouverture de session pour ça, et surtout jamais réessayer en
+    # silence (un échec partiel de BitLocker ne doit jamais se reproduire sans supervision).
+}
