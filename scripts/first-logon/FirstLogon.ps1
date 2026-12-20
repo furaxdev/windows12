@@ -176,3 +176,26 @@ try {
     # jamais bloquer l'ouverture de session pour ça, et surtout jamais réessayer en
     # silence (un échec partiel de BitLocker ne doit jamais se reproduire sans supervision).
 }
+
+try {
+    # Backlog docs/FEATURES.md #33 : "PowerToys pré-installé et pré-configuré". Le builder
+    # OFFLINE (cette machine Linux, au moment du build) n'a pas accès à github.com (bloqué
+    # par la politique réseau de cet environnement de développement) — impossible d'y
+    # embarquer l'installeur dans l'ISO. Mais ce script tourne sur la VRAIE machine cible,
+    # avec un vrai accès internet : il télécharge l'installeur PowerToys officiel
+    # (Microsoft, open-source, github.com/microsoft/PowerToys) directement depuis l'API
+    # GitHub des releases (résout le nom de fichier exact de la version courante, qui change
+    # à chaque sortie) et l'installe silencieusement, niveau utilisateur (pas besoin
+    # d'élévation). Non-fatal si offline au premier login (cas réel, pas rare).
+    $release = Invoke-RestMethod -Uri "https://api.github.com/repos/microsoft/PowerToys/releases/latest" -UseBasicParsing
+    $asset = $release.assets | Where-Object { $_.name -match "^PowerToysUserSetup-.*-x64\.exe$" } | Select-Object -First 1
+    if ($asset) {
+        $installerPath = Join-Path $env:TEMP $asset.name
+        Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $installerPath -UseBasicParsing
+        Start-Process -FilePath $installerPath -ArgumentList "/install /quiet /norestart" -Wait
+        Remove-Item -Path $installerPath -Force -ErrorAction SilentlyContinue
+    }
+} catch {
+    # Non-fatal : pas de connexion internet au premier login, GitHub inaccessible depuis ce
+    # réseau, ou échec d'installation — PowerToys reste un bonus, jamais bloquant.
+}
