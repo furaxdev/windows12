@@ -316,6 +316,31 @@ Flag de profil `oobe_css_restyle_experimental`, désactivé par défaut partout.
 UNIQUEMENT sur un instantané de VM jetable, jamais sur une installation réelle en cours ni
 sur du matériel physique.**
 
+## 🖱️ Curseur "Windows 12" (nouvelle techno, 20/12/2026)
+
+Demande explicite de FuraxDev : "Ya le curseur personnalisé de la video ?" puis, après
+confirmation de vouloir le reproduire, "Regarde dans la vidéo a koi ressemble le curseur
+pr faire exactement pareil (au nanopixel près)". Fait réellement, pas estimé : extraction
+d'une frame de `Windows_12.1.mp4` à t=15.5s (écran langue du Setup, fond "vagues" sans
+dialogue superposé — seul moment où le curseur a pu être isolé proprement par détection de
+pixels clairs), zoom 12x en rééchantillonnage NEAREST pour une lecture pixel par pixel.
+
+| Fonctionnalité | État | Faisabilité | Implémentation |
+|---|---|---|---|
+| Curseur flèche (rôle "Arrow") reconstruit pixel par pixel | `IMPLEMENTED` (mécanisme + forme vérifiée contre la vidéo), rendu réel au boot `UNCONFIRMED` | Facile | Constat visuel exact : silhouette IDENTIQUE au pointeur flèche standard Windows (mêmes proportions), mais remplissage **blanc plein** (pas de contour noir comme le curseur stock) + **ombre portée douce** floutée (cohérent avec l'esthétique "cartes vitrées" du reste du projet). `builder/tools/gen_cursor.py` reconstruit cette forme (polygone + flou gaussien, Pillow) et écrit un vrai `.cur` Windows (format ICONDIR type=2, images PNG embarquées, writer binaire maison car Pillow 13.0 ne sait pas écrire de `.cur` avec hotspot) — `assets/cursors/furax-arrow.cur`, 3 tailles (32/48/64), confirmé "MS Windows cursor resource... hotspot @1x1" via `file`. |
+| Activation (mécanisme natif, pas de patch) | `IMPLEMENTED` (mécanisme), rendu réel `UNCONFIRMED` | Facile | `builder/modules/48l-custom-cursor-experimental.sh` : dépose `furax-arrow.cur` dans `Windows\Cursors\` (même dossier que les curseurs stock) et écrit `HKCU\Control Panel\Cursors\Arrow` dans le profil Default (NTUSER.DAT, hérité par tout nouveau compte créé à l'OOBE) — exactement le mécanisme qu'utilise tout pack de curseurs tiers légitime, aucun patch de binaire signé. Testé en isolation avec le vrai fichier généré (cas nominal + hivex indisponible + `$MOUNT_DIR` absent + dry-run, tous passent). |
+
+**⚠️ Portée volontairement limitée, par honnêteté** : SEUL le rôle "Arrow" (flèche normale)
+a été vérifié contre la vidéo — c'est le seul moment où un curseur a pu être isolé
+clairement dans les frames disponibles (texte blanc normalement présent ailleurs à l'écran
+rend la détection par pixels clairs peu fiable). Les autres rôles (Main/Hand au survol d'un
+lien, I-beam dans un champ de texte, Attente...) ne sont **pas fournis** : plutôt que
+d'inventer une forme non vue dans la vidéo, ils restent ceux du thème Windows actif (`Control
+Panel\Cursors` ne redéfinit que les rôles explicitement présents dans le registre — un rôle
+non défini n'est simplement pas touché). Voir aussi backlog #87.
+
+Flag de profil `custom_cursor_experimental`, désactivé par défaut partout.
+
 
 
 Liste de fonctionnalités/idées supplémentaires envisageables pour le projet, au-delà de ce qui est directement inspiré de la vidéo concept. **Aucune de ces lignes n'est implémentée** sauf mention contraire — c'est un backlog de brainstorm, pas un plan engagé. Chaque catégorie suit la même règle d'honnêteté que le reste du document.
@@ -455,7 +480,7 @@ Liste de fonctionnalités/idées supplémentaires envisageables pour le projet, 
 | # | Idée | État | Note |
 |---|---|---|---|
 | 86 | Galerie de wallpapers (plusieurs variantes, pas qu'une seule) | `PLANNED` | Juste ajouter des assets dans `assets/wallpapers/` + logique de sélection au build |
-| 87 | Curseurs de souris custom (pack assorti au thème) | `PLANNED` | Mécanisme natif `.inf` de pack de curseurs, faisable offline |
+| 87 | Curseurs de souris custom (pack assorti au thème) | `PARTIAL` (20/12/2026) | Rôle "Arrow" seul, voir section dédiée ci-dessus. Les autres rôles (Main/Hand, I-beam, Attente...) restent `PLANNED`, faute d'avoir pu isoler leur forme dans la vidéo. |
 | 88 | Icônes système custom (dossiers, corbeille, ce PC) | `PLANNED` | Registre `Shell Icons`, faisable |
 | 89 | Police système alternative (si lisibilité confirmée) | `PLANNED` | Remplacement de police système = risque de casse UI, à tester prudemment |
 | 90 | Sons de démarrage custom | `PLANNED` | Mécanisme natif `.wav` de son de démarrage |
