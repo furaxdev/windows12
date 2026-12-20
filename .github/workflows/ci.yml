@@ -75,3 +75,161 @@ jobs:
           dotnet-version: "8.0.x"
       - run: dotnet publish apps/taskbar/Taskbar.csproj -c Release -r win-x64 --self-contained true
       - run: dotnet publish apps/setup-wizard/SetupWizard.csproj -c Release -r win-x64 --self-contained true
+
+  # Demande explicite de FuraxDev (20/12/2026, "Github actions :)") : un runner GitHub
+  # Actions Windows est une VRAIE machine Windows, et JETABLE — détruite à la fin du job,
+  # donc aucun risque réel même si quelque chose plante dedans. Ce job fait tourner pour de
+  # vrai (pas juste compiler/parser) ce que docs/FEATURES.md documentait comme
+  # `UNCONFIRMED` faute de Windows démarrable dans l'environnement de dev Linux habituel.
+  #
+  # Ce que ça NE fait PAS : tester le cycle complet d'installation/OOBE (un runner a déjà
+  # Windows installé, pas moyen de le réinstaller proprement dans un job), ni un vrai cycle
+  # déconnexion/reconnexion (un reboot en plein job casse la session CI elle-même). Documenté
+  # honnêtement comme telle limite dans chaque étape concernée.
+  windows-runtime-tests:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Compile toutes les apps C#/.NET (win-x64, self-contained)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $apps = Get-ChildItem -Path apps -Recurse -Filter *.csproj
+          foreach ($proj in $apps) {
+            Write-Host "=== $($proj.FullName) ==="
+            dotnet publish $proj.FullName -c Release -r win-x64 --self-contained true
+            if ($LASTEXITCODE -ne 0) { throw "Échec de compilation : $($proj.FullName)" }
+          }
+
+      - name: Lance chaque app GUI et confirme qu'elle ne plante pas immédiatement
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $exes = Get-ChildItem -Path apps -Recurse -Filter *.exe |
+            Where-Object { $_.FullName -match '\\publish\\' -and $_.Name -notmatch 'apphost' }
+          $failed = $false
+          foreach ($exe in $exes) {
+            Write-Host "=== Lancement : $($exe.Name) ==="
+            $argsForExe = @()
+            if ($exe.Name -eq "Windows12Screensaver.exe") { $argsForExe = @("/s") }
+            $proc = Start-Process -FilePath $exe.FullName -ArgumentList $argsForExe -PassThru
+            Start-Sleep -Seconds 4
+            if ($proc.HasExited) {
+              Write-Host "::error::$($exe.Name) a quitté immédiatement (code $($proc.ExitCode)) — crash probable au démarrage."
+              $failed = $true
+            } else {
+              Write-Host "OK : $($exe.Name) toujours en cours d'exécution après 4s."
+              Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
+            }
+          }
+          if ($failed) { throw "Au moins une app a planté au lancement." }
+
+      - name: Vérifie les clés de registre ajoutées cette session (écriture + relecture réelles, HKCU du runner)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          New-Item -Path "HKCU:\Software\Microsoft\DirectX\UserGpuPreferences" -Force | Out-Null
+          Set-ItemProperty -Path "HKCU:\Software\Microsoft\DirectX\UserGpuPreferences" -Name "DirectXUserGlobalSettings" -Value "SwapEffectUpgradeEnable=1;AutoHDREnable=1;"
+          $v = Get-ItemProperty -Path "HKCU:\Software\Microsoft\DirectX\UserGpuPreferences" -Name "DirectXUserGlobalSettings"
+          if ($v.DirectXUserGlobalSettings -ne "SwapEffectUpgradeEnable=1;AutoHDREnable=1;") { throw "Auto HDR : relecture incorrecte" }
+          Write-Host "OK : clé Auto HDR acceptée par un vrai Windows."
+
+          New-Item -Path "HKCU:\Software\Microsoft\Clipboard" -Force | Out-Null
+          Set-ItemProperty -Path "HKCU:\Software\Microsoft\Clipboard" -Name "EnableCloudClipboard" -Value 1 -Type DWord
+          Set-ItemProperty -Path "HKCU:\Software\Microsoft\Clipboard" -Name "CloudClipboardAutomaticUpload" -Value 1 -Type DWord
+          Write-Host "OK : clés presse-papiers cloud acceptées par un vrai Windows."
+
+          New-Item -Path "HKCU:\Software\Microsoft\Windows NT\CurrentVersion\FontSubstitutes" -Force | Out-Null
+          Set-ItemProperty -Path "HKCU:\Software\Microsoft\Windows NT\CurrentVersion\FontSubstitutes" -Name "Segoe UI" -Value "Inter"
+          Write-Host "OK : substitution de police acceptée par un vrai Windows."
+
+      - name: Vérifie que furax-arrow.cur et les icônes sont de vrais formats chargeables par Windows (LoadImage réel)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $sig = '[System.Runtime.InteropServices.DllImport("user32.dll", SetLastError = true)] public static extern System.IntPtr LoadImage(System.IntPtr hinst, string lpszName, uint uType, int cxDesired, int cyDesired, uint fuLoad);'
+          Add-Type -Namespace Win12Test -Name Native -MemberDefinition $sig
+          $LR_LOADFROMFILE = 0x10
+          $IMAGE_ICON = 1
+          $IMAGE_CURSOR = 2
+
+          $cur = Resolve-Path "assets/cursors/furax-arrow.cur"
+          $h = [Win12Test.Native]::LoadImage([System.IntPtr]::Zero, $cur, $IMAGE_CURSOR, 0, 0, $LR_LOADFROMFILE)
+          if ($h -eq [System.IntPtr]::Zero) { throw "Windows refuse de charger furax-arrow.cur (LoadImage a échoué)" }
+          Write-Host "OK : furax-arrow.cur chargé par le vrai LoadImage() de Windows."
+
+          Get-ChildItem "assets/icons/*.ico" | ForEach-Object {
+            $h = [Win12Test.Native]::LoadImage([System.IntPtr]::Zero, $_.FullName, $IMAGE_ICON, 0, 0, $LR_LOADFROMFILE)
+            if ($h -eq [System.IntPtr]::Zero) { throw "Windows refuse de charger $($_.Name)" }
+            Write-Host "OK : $($_.Name) chargé par le vrai LoadImage() de Windows."
+          }
+
+      - name: Vérifie que windows12-startup.wav est un vrai fichier audio lisible par Windows
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          Add-Type -AssemblyName System.Windows.Forms
+          $player = New-Object System.Media.SoundPlayer "assets/sounds/windows12-startup.wav"
+          $player.Load()
+          Write-Host "OK : windows12-startup.wav chargé par le vrai sous-système audio Windows (System.Media.SoundPlayer)."
+
+      - name: Vérifie l'enregistrement réel d'une tâche planifiée (même mécanisme que FirstLogon.ps1)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $action = New-ScheduledTaskAction -Execute "cmd.exe" -Argument "/c exit"
+          $trigger = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Sunday -At 3am
+          Register-ScheduledTask -TaskName "Windows12-CITest" -Action $action -Trigger $trigger -ErrorAction Stop | Out-Null
+          $registered = Get-ScheduledTask -TaskName "Windows12-CITest" -ErrorAction Stop
+          if (-not $registered) { throw "La tâche planifiée ne s'est pas enregistrée." }
+          Write-Host "OK : Register-ScheduledTask/Get-ScheduledTask acceptés par un vrai Planificateur de tâches Windows."
+          Unregister-ScheduledTask -TaskName "Windows12-CITest" -Confirm:$false
+
+      - name: Vérifie les cmdlets TPM/BitLocker (présence + appel réel, sans activer quoi que ce soit)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          foreach ($cmd in @("Get-Tpm", "Get-BitLockerVolume", "Enable-BitLocker", "Add-BitLockerKeyProtector")) {
+            if (-not (Get-Command $cmd -ErrorAction SilentlyContinue)) { throw "Cmdlet manquante : $cmd" }
+          }
+          Write-Host "OK : toutes les cmdlets TPM/BitLocker utilisées par FirstLogon.ps1 existent sur ce Windows."
+          try {
+            $tpm = Get-Tpm
+            Write-Host "Get-Tpm répond réellement (TpmPresent=$($tpm.TpmPresent) sur ce runner — normal que ce soit faux, c'est une VM cloud)."
+          } catch {
+            Write-Host "Get-Tpm a levé une exception gérée : $($_.Exception.Message) (comportement attendu documenté dans FirstLogon.ps1)."
+          }
+
+      - name: Vérifie que Windows12.theme est structurellement valide (sections .theme réelles)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $content = Get-Content "assets/theme/Windows12.theme" -Raw
+          foreach ($section in @("[Theme]", "[Control Panel\Desktop]", "[Control Panel\Colors]", "[VisualStyles]")) {
+            if ($content -notmatch [regex]::Escape($section)) { throw "Section manquante dans Windows12.theme : $section" }
+          }
+          Write-Host "OK : Windows12.theme contient toutes les sections .theme natives attendues."
+
+      - name: Résout l'URL réelle de la dernière version de PowerToys (sans l'installer, pour ne pas ralentir la CI)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $release = Invoke-RestMethod -Uri "https://api.github.com/repos/microsoft/PowerToys/releases/latest" -UseBasicParsing
+          $asset = $release.assets | Where-Object { $_.name -match "^PowerToysUserSetup-.*-x64\.exe$" } | Select-Object -First 1
+          if (-not $asset) { throw "Aucun asset PowerToysUserSetup-*-x64.exe trouvé dans la dernière release — le script FirstLogon.ps1 échouerait silencieusement (non-fatal, mais à surveiller)." }
+          Write-Host "OK : asset résolu pour de vrai : $($asset.name) ($($asset.browser_download_url))"
+
+      - name: Vérifie la présence du SDK Windows (makepri.exe) pour une future investigation SystemSettings.exe
+        shell: pwsh
+        run: |
+          $makepri = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\makepri.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($makepri) {
+            Write-Host "OK : makepri.exe trouvé sur ce runner : $($makepri.FullName)"
+            & $makepri.FullName /? | Select-Object -First 5
+          } else {
+            Write-Host "::warning::makepri.exe introuvable sur ce runner — le Windows SDK n'est peut-être pas (ou plus) préinstallé sur cette image windows-latest."
+          }
