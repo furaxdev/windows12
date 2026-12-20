@@ -60,21 +60,60 @@ def build_image(size: int, scale: float) -> Image.Image:
     return canvas
 
 
+def _classic_bitmap_bytes(img: Image.Image) -> bytes:
+    """Encode une image RGBA au format BMP "classique" attendu par le lecteur de
+    curseurs natif de Windows (user32, CreateIconFromResourceEx) :
+    BITMAPINFOHEADER (biBitCount=32, biCompression=BI_RGB) + bitmap XOR couleur
+    (BGRA, de bas en haut) + masque AND monochrome (ici entièrement à zéro, car la
+    transparence réelle vient du canal alpha du XOR — combinaison "32bpp + AND nul"
+    supportée nativement depuis Windows XP). Contrairement aux images PNG embarquées
+    (supportées pour les ICÔNES depuis Vista mais PAS documenté de façon fiable pour
+    le chargeur de CURSEURS spécifiquement), ce format est supporté sans ambiguïté
+    depuis Windows 95 — c'est le format choisi ici précisément pour écarter ce doute."""
+    w, h = img.size
+    pixels = img.load()
+
+    xor_rows = []
+    for y in range(h - 1, -1, -1):  # bas en haut
+        row = bytearray()
+        for x in range(w):
+            r, g, b, a = pixels[x, y]
+            row += bytes((b, g, r, a))
+        xor_rows.append(bytes(row))
+    xor_data = b"".join(xor_rows)
+
+    and_row_bytes = ((w + 31) // 32) * 4
+    and_data = b"\x00" * (and_row_bytes * h)
+
+    header = struct.pack(
+        "<IiiHHIIiiII",
+        40,  # biSize
+        w,  # biWidth
+        h * 2,  # biHeight (XOR + AND combinés, convention ICO/CUR)
+        1,  # biPlanes
+        32,  # biBitCount
+        0,  # biCompression = BI_RGB
+        len(xor_data) + len(and_data),  # biSizeImage
+        0, 0,  # biXPelsPerMeter, biYPelsPerMeter
+        0,  # biClrUsed
+        0,  # biClrImportant
+    )
+    return header + xor_data + and_data
+
+
 def write_cur(path: str, images_and_hotspots: list[tuple[Image.Image, tuple[int, int]]]) -> None:
-    """Écrit un vrai .cur Windows (ICONDIR type=2, images PNG embarquées — supporté
-    nativement depuis Windows Vista). Pillow 13.0 ne sait écrire que des .ico, jamais
-    de vrai .cur avec hotspot : d'où ce writer binaire maison (format MS-ICO/Cursor,
+    """Écrit un vrai .cur Windows (ICONDIR type=2) au format bitmap classique (voir
+    _classic_bitmap_bytes) — Pillow 13.0 ne sait écrire que des .ico, jamais de vrai
+    .cur avec hotspot : d'où ce writer binaire maison (format MS-ICO/Cursor,
     documenté publiquement)."""
     entries = []
     data_blobs = []
     for img, (hx, hy) in images_and_hotspots:
-        buf = io.BytesIO()
-        img.save(buf, format="PNG")
-        png_bytes = buf.getvalue()
+        blob = _classic_bitmap_bytes(img)
         w = img.width if img.width < 256 else 0
         h = img.height if img.height < 256 else 0
-        entries.append((w, h, hx, hy, len(png_bytes)))
-        data_blobs.append(png_bytes)
+        entries.append((w, h, hx, hy, len(blob)))
+        data_blobs.append(blob)
 
     header = struct.pack("<HHH", 0, 2, len(entries))
     dir_size = 6 + 16 * len(entries)
