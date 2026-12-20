@@ -1,0 +1,29 @@
+; Windows12.theme — pack de thème "Windows 12" exportable (backlog docs/FEATURES.md #94)
+; Format .theme natif Windows (fichier texte INI, documenté/supporté depuis Windows Vista) :
+; double-clic sur ce fichier applique directement le thème (fond d'écran, couleur d'accent,
+; curseur) sans rien installer de plus — mécanisme natif, aucun patch de binaire.
+[Theme]
+DisplayName=Windows 12
+
+[Control Panel\Desktop]
+Wallpaper=C:\Windows12\wallpapers\furax-wave-primary.jpg
+WallpaperStyle=10
+TileWallpaper=0
+
+[Control Panel\Colors]
+; Bleu nuit (#3B4EE0), même teinte que partout ailleurs dans le projet
+ActiveTitle=59 78 224
+Hilight=167 139 250
+
+[VisualStyles]
+Path=%SystemRoot%\resources\Themes\aero\aero.msstyles
+ColorStyle=NormalColor
+Size=NormalSize
+
+[Control Panel\Cursors]
+; Curseur "Windows 12" déjà généré par ce projet (assets/cursors/furax-arrow.cur)
+Arrow=C:\Windows\Cursors\furax-arrow.cur
+
+[Sounds]
+; Chime de démarrage déjà généré par ce projet (assets/sounds/windows12-startup.wav)
+SystemStart=C:\Windows12\sounds\windows12-startup.wav
