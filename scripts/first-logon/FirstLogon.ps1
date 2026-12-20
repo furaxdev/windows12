@@ -113,3 +113,29 @@ try {
     # Non-fatal : mêmes raisons que la tâche de nettoyage ci-dessus — jamais bloquant
     # pour l'ouverture de session.
 }
+
+try {
+    $integrityTaskName = "Windows12-VerifIntegrite"
+    if (-not (Get-ScheduledTask -TaskName $integrityTaskName -ErrorAction SilentlyContinue)) {
+        # Backlog docs/FEATURES.md #80 : "vérification d'intégrité (SFC/DISM) programmée
+        # en tâche planifiée mensuelle". Même écart assumé que #84 (nettoyage temp) :
+        # New-ScheduledTaskTrigger n'expose pas -Monthly sans passer par l'API CIM bas
+        # niveau (plus fragile à écrire sans pouvoir tester sur un vrai Windows démarré) —
+        # hebdomadaire choisi à la place. DISM d'abord (répare l'image système), puis SFC
+        # (vérifie les fichiers système contre cette image réparée) — ordre recommandé par
+        # Microsoft lui-même pour ce cas précis.
+        $integrityCmd = "DISM.exe /Online /Cleanup-Image /RestoreHealth /NoRestart; sfc.exe /scannow"
+        $integrityAction = New-ScheduledTaskAction -Execute "powershell.exe" `
+            -Argument "-NoProfile -WindowStyle Hidden -Command `"$integrityCmd`""
+        $integrityTrigger = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Sunday -At 2am
+        $integrityPrincipal = New-ScheduledTaskPrincipal -UserId "SYSTEM" -LogonType ServiceAccount -RunLevel Highest
+        $integritySettings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -StartWhenAvailable
+        Register-ScheduledTask -TaskName $integrityTaskName -Action $integrityAction `
+            -Trigger $integrityTrigger -Principal $integrityPrincipal -Settings $integritySettings `
+            -Description "Windows 12 Beta : vérification d'intégrité DISM+SFC hebdomadaire (backlog #80)." `
+            -ErrorAction Stop | Out-Null
+    }
+} catch {
+    # Non-fatal : mêmes raisons que les tâches ci-dessus — jamais bloquant pour l'ouverture
+    # de session.
+}
