@@ -30,3 +30,27 @@ features:
   # EXPERIMENTAL — activé ici à la demande explicite de FuraxDev pour ce build, risques
   # assumés (voir docs/AGGRESSIVE_DEBRANDING_LAB.md).
   debrand_aggressive: true
+  # --- Ajout du 20/12/2026 : demande explicite de FuraxDev de tester en VirtualBox un
+  # ISO le plus proche possible de la vidéo. Toutes les fonctionnalités EXPERIMENTAL
+  # ajoutées depuis (curseur, icônes, thème Terminal, son de démarrage, écran de veille,
+  # rapport de santé système, pack de thème, partage local, OOBE maison, police,
+  # app Paramètres, Cortana, identité navigateur, emoji) sont activées ici pour CE build
+  # précis. Chacune reste documentée EXPERIMENTAL/rendu réel au boot UNCONFIRMED dans
+  # docs/FEATURES.md — les activer ici ne change pas ce statut, juste l'expose à un vrai
+  # test utilisateur en VM.
+  cortana_experimental: true
+  browser_identity_experimental: true
+  oobe_welcome_experimental: true
+  emoji_font_experimental: true
+  font_family_experimental: true
+  settings_experimental: true
+  setup_exe_restyle_experimental: true
+  oobe_css_restyle_experimental: true
+  custom_cursor_experimental: true
+  terminal_theme_experimental: true
+  custom_icons_experimental: true
+  startup_sound_experimental: true
+  screensaver_experimental: true
+  health_report_experimental: true
+  theme_pack_experimental: true
+  local_share_experimental: true
