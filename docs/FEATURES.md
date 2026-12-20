@@ -366,7 +366,7 @@ Liste de fonctionnalités/idées supplémentaires envisageables pour le projet, 
 |---|---|---|---|
 | 11 | Désactivation télémétrie par défaut (niveau "Basique" au lieu de "Complet") | `IMPLEMENTED` | `builder/modules/47-privacy-performance.sh` : `HKLM\Policies\Microsoft\Windows\DataCollection\AllowTelemetry`=1. Écrit + relu avec succès dans l'ISO générée (19/09/2026). Rendu réel non encore vérifié en VM. |
 | 12 | Pare-feu avec profil "strict" par défaut | `PLANNED` | `netsh advfirewall` offline via script post-install |
-| 13 | Compte local par défaut à l'OOBE (pas de compte Microsoft forcé) | `IMPLEMENTABLE` | `autounattend.xml`, mécanisme bien connu (`BypassNRO`) |
+| 13 | Compte local par défaut à l'OOBE (pas de compte Microsoft forcé) | `IMPLEMENTED` (20/12/2026) | Déjà en place via `HideOnlineAccountScreens` + `<LocalAccounts>`. Complété : `HKLM\SYSTEM\Setup\OOBE\BypassNRO`=1 ajouté dans `assets/unattend/autounattend.xml` (passe windowsPE, même mécanisme `RunSynchronousCommand` que LabConfig) — sans cette clé, Windows 11 Home bloque l'OOBE tant qu'aucune connexion réseau n'est active, ce qui forcerait un compte Microsoft avant même d'atteindre l'écran que `HideOnlineAccountScreens` saute. XML validé bien formé (`xmllint`). Rendu réel au boot `UNCONFIRMED`, même limite que le reste d'`autounattend.xml`. |
 | 14 | Désactivation Cortana/Copilot au premier démarrage | `PARTIAL` | Copilot déjà couvert par #61 (`TurnOffWindowsCopilot`). Cortana (l'app dédiée) a été retirée nativement de Windows 11 25H2 — il n'y a plus rien à désactiver côté Cortana sur cette version. |
 | 15 | Windows Defender pré-configuré en mode "silencieux" (moins de popups) | `IMPLEMENTED` | `builder/modules/47-privacy-performance.sh` : `HKLM\Policies\Microsoft\Windows Defender Security Center\Notifications\DisableNotifications`=1 (ADMX `WindowsDefenderSecurityCenter.admx`, policy standard). Ne touche que les notifications visuelles, pas la protection elle-même. Vérifié par écriture + relecture `hivexget` sur une vraie ISO générée (22/09/2026). |
 | 16 | Chiffrement BitLocker proposé (pas forcé) dès l'installation | `CONCEPT ONLY` | Dépend du matériel (TPM), pas pilotable de façon fiable depuis le builder offline |
@@ -381,10 +381,10 @@ Liste de fonctionnalités/idées supplémentaires envisageables pour le projet, 
 |---|---|---|---|
 | 21 | Mode Jeu activé par défaut | `IMPLEMENTED` | `builder/modules/47-privacy-performance.sh` : `GameBar\AllowAutoGameMode`=1 (profil Default). Écrit + relu avec succès. |
 | 22 | Enregistrement en arrière-plan Game Bar désactivé (préférence perf) | `IMPLEMENTED` | `builder/modules/47-privacy-performance.sh` : `GameConfigStore\GameDVR_Enabled`=0 (profil Default) — clé réellement implémentée, différente d'`AppCaptureEnabled` initialement envisagé (même effet recherché : moins d'enregistrement en fond). Écrit + relu avec succès. |
-| 23 | Overlay FPS natif activé | `IMPLEMENTABLE` | Registre Game Bar |
+| 23 | Overlay FPS natif activé | `PLANNED` (recherché 20/12/2026) | Aucune clé de registre fiable trouvée pour ce bouton précis (uniquement des clés GameDVR/capture, qui contrôlent autre chose) — recherche faite, mais honnêtement non résolue, pas de valeur devinée. |
 | 24 | Profil GPU "performance" par défaut (plutôt qu'équilibré) | `PLANNED` | Dépend du fabricant GPU (Intel/AMD/NVIDIA), pas uniforme |
-| 25 | Auto-HDR activé par défaut | `IMPLEMENTABLE` | Registre, natif Win11 |
-| 26 | VRR (Variable Refresh Rate) activé par défaut si supporté | `IMPLEMENTABLE` | Registre, natif Win11 |
+| 25 | Auto-HDR activé par défaut | `IMPLEMENTED` (20/12/2026) | `builder/modules/47-privacy-performance.sh` : `HKCU\Software\Microsoft\DirectX\UserGpuPreferences\DirectXUserGlobalSettings` (REG_SZ) = `"SwapEffectUpgradeEnable=1;AutoHDREnable=1;"` — clé non documentée officiellement par Microsoft mais confirmée par plusieurs sources communautaires concordantes sur le nom/format exact. **Écrit ET relu avec succès sur un vrai `NTUSER.DAT` extrait de l'ISO officielle** (pas juste une simulation). N'a d'effet que sur un affichage HDR réellement détecté — inoffensif sinon. |
+| 26 | VRR (Variable Refresh Rate) activé par défaut si supporté | `PLANNED` (recherché 20/12/2026) | Recherché mais PAS implémenté : les sources communautaires se contredisent sur le nom de la valeur (`DirectXUserGlobalSettings` vs `VRROptimzeEnable`), aucune confirmée officiellement — risque d'écrire une clé fausse, donc laissé de côté plutôt que deviner. |
 | 27 | Optimisation plein écran désactivée par défaut (moins de latence input) | `IMPLEMENTABLE` | Registre par app, complexe à généraliser |
 | 28 | Raccourci "Mode Jeu" (bascule rapide perf) dans la barre des tâches | `PLANNED` | Nécessiterait une mini-app tierce |
 | 29 | Détection auto GPU et suggestion de pilotes à jour au premier boot | `CONCEPT ONLY` | Hors du périmètre offline du builder |
@@ -399,10 +399,10 @@ Liste de fonctionnalités/idées supplémentaires envisageables pour le projet, 
 | 33 | PowerToys pré-installé et pré-configuré (FancyZones, etc.) | `PLANNED` | App tierce Microsoft officielle, installable offline via provisioning |
 | 34 | Presse-papiers multi-éléments activé par défaut | `IMPLEMENTED` | `builder/modules/47-privacy-performance.sh` : `Clipboard\EnableClipboardHistory`=1 (profil Default). Écrit + relu avec succès. |
 | 35 | Snap Layouts avec préréglages custom (grilles) | `CONCEPT ONLY` | Windows ne permet pas de définir des grilles Snap custom nativement |
-| 36 | Barre des tâches multi-écrans avec réglages indépendants | `IMPLEMENTABLE` | Natif Win11, réglage existant |
+| 36 | Barre des tâches multi-écrans avec réglages indépendants | `IMPLEMENTABLE` (confirmé natif, 20/12/2026) | Réglage natif Windows 11 existant (Paramètres > Système > Affichage > Multi-écrans / Barre des tâches), accessible sans aucune action du builder — rien à implémenter côté projet, juste à documenter que ce n'est pas désactivé. |
 | 37 | Mode "focus"/Ne pas déranger programmable par horaire | `IMPLEMENTABLE` | Natif Win11 (Focus Assist), config par défaut possible |
 | 38 | Widget "notes rapides" épinglable au bureau | `PLANNED` | App tierce légère |
-| 39 | Historique du presse-papiers synchronisé (opt-in) | `IMPLEMENTABLE` | Natif Win11, nécessite compte Microsoft (à documenter comme tel) |
+| 39 | Historique du presse-papiers synchronisé (opt-in) | `IMPLEMENTED` (préparation, 20/12/2026) | `builder/modules/47-privacy-performance.sh` : `HKCU\Software\Microsoft\Clipboard\EnableCloudClipboard`=1 + `CloudClipboardAutomaticUpload`=1 (profil Default, clés confirmées par plusieurs sources communautaires concordantes, non documentées officiellement). **Écrit ET relu avec succès sur un vrai `NTUSER.DAT` extrait de l'ISO officielle.** Reste inerte tant qu'aucun compte Microsoft n'est connecté (le compte local créé par `autounattend.xml` n'en a pas) — documenté comme tel. |
 | 40 | Terminal Windows pré-configuré avec thème (couleurs, police) | `PLANNED` | Fichier `settings.json` de Windows Terminal, déposable dans le profil par défaut |
 
 ### ♿ Accessibilité
@@ -410,7 +410,7 @@ Liste de fonctionnalités/idées supplémentaires envisageables pour le projet, 
 | # | Idée | État | Note |
 |---|---|---|---|
 | 41 | Contrastes élevés en option pré-visible dans le sélecteur de thème | `IMPLEMENTABLE` | Natif Win11 |
-| 42 | Narrateur avec voix française par défaut si langue FR détectée | `IMPLEMENTABLE` | Natif, dépend de la langue d'installation choisie |
+| 42 | Narrateur avec voix française par défaut si langue FR détectée | `IMPLEMENTABLE` (confirmé natif, 20/12/2026) | Comportement natif Windows 11 automatique selon la langue d'installation — rien à coder côté builder, déjà couvert par le choix de langue fr-FR de l'ISO. |
 | 43 | Curseur agrandi par défaut en option facile d'accès à l'OOBE | `IMPLEMENTABLE` | Natif Win11, réglage OOBE |
 | 44 | Sous-titres système activés par défaut sur médias | `IMPLEMENTABLE` | Natif Win11 |
 | 45 | Mode "lecture facile" (police plus grande, espacement) en un clic | `PLANNED` | Combo de réglages existants, pas de bouton unique natif |
@@ -426,14 +426,14 @@ Liste de fonctionnalités/idées supplémentaires envisageables pour le projet, 
 |---|---|---|---|
 | 51 | Profil réseau "Privé" par défaut sur les nouveaux réseaux (au lieu de demander) | `IMPLEMENTABLE` | Registre, mais impact sécurité à documenter clairement si activé |
 | 52 | DNS pré-configuré (ex. Cloudflare/Quad9) en option au build | `PLANNED` | Registre interface réseau |
-| 53 | Partage de connexion (hotspot) accessible en un clic depuis Quick Settings | `IMPLEMENTABLE` | Déjà natif Win11 |
+| 53 | Partage de connexion (hotspot) accessible en un clic depuis Quick Settings | `IMPLEMENTABLE` (confirmé natif, 20/12/2026) | Déjà natif Win11, rien à implémenter côté builder. |
 | 54 | Mode avion programmable par horaire | `CONCEPT ONLY` | Pas de mécanisme natif de programmation horaire pour ça |
 | 55 | Détection réseau lent et bascule auto vers mode "économie de données" | `IMPLEMENTABLE` | Natif Win11 (partiellement), réglage existant |
 | 56 | Bluetooth désactivé par défaut (économie batterie) avec réactivation rapide | `IMPLEMENTABLE` | Registre |
 | 57 | Partage de fichiers local simplifié (façon AirDrop) entre PC | `CONCEPT ONLY` | Nécessiterait une vraie app propriétaire, hors périmètre |
 | 58 | VPN intégré au profil de build (config WireGuard pré-remplie, opt-in) | `PLANNED` | Faisable offline si l'utilisateur fournit sa propre config |
 | 59 | Indicateur de qualité Wi-Fi détaillé (dBm) dans la barre des tâches | `CONCEPT ONLY` | Nécessiterait un patch shell, comme la barre pilule |
-| 60 | Historique des connexions réseau consultable simplement | `IMPLEMENTABLE` | Natif via Event Viewer, pas d'UI dédiée simple nativement |
+| 60 | Historique des connexions réseau consultable simplement | `IMPLEMENTABLE` (confirmé natif, 20/12/2026) | Natif via Event Viewer — rien à coder côté builder, pas d'UI dédiée plus simple nativement disponible. |
 
 ### 🤖 IA & assistant
 
@@ -455,7 +455,7 @@ Liste de fonctionnalités/idées supplémentaires envisageables pour le projet, 
 | 69 | Mode "Cinéma" (assombrit l'écran, désactive notifications) en un raccourci | `PLANNED` | Combo Focus Assist + luminosité, scriptable |
 | 70 | Windows Spotlight (rotation quotidienne d'images officielles Bing/Windows) sur l'écran de verrouillage activé par défaut | `IMPLEMENTABLE` (déjà natif, rien à faire) | **Vérifié par extraction directe de `NTUSER.DAT` depuis une vraie ISO Windows 11 25H2 stock (20/09/2026)** : `ContentDeliveryManager\RotatingLockScreenEnabled` et `RotatingLockScreenOverlayEnabled` valent **déjà 1 par défaut** sur cette édition/build. Une tentative d'implémentation dans `46-theme.sh` a été écrite puis **retirée** après ce constat — les écrire n'aurait eu aucun effet réel. |
 | 71 | Thème sonore complet (démarrage, notifications, erreurs) | `PLANNED` | Pack `.wav` + fichier `.theme`, mécanisme natif |
-| 72 | Capture d'écran améliorée (annotations rapides intégrées) | `IMPLEMENTABLE` | Déjà natif Win11 (Outil Capture d'écran) |
+| 72 | Capture d'écran améliorée (annotations rapides intégrées) | `IMPLEMENTABLE` (confirmé natif, 20/12/2026) | Déjà natif Win11 (Outil Capture d'écran), rien à implémenter côté builder. |
 | 73 | Enregistrement d'écran système avec watermark optionnel | `CONCEPT ONLY` | Nécessiterait modification de l'app Xbox Game Bar, non supporté |
 | 74 | Visionneuse de photos par défaut re-thémée | `IMPLEMENTABLE` | Registre associations de fichiers |
 | 75 | Radio/webradio intégrée en widget | `PLANNED` | App tierce légère |

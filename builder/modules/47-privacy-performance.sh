@@ -96,7 +96,20 @@ module_47_privacy_performance() {
       --create-keys >>"$LOG_FILE" 2>&1 && any=1 || ok=0
     $set_val "$ntuser_hive" 'System\GameConfigStore' "GameDVR_Enabled" "dword" "0" \
       --create-keys >>"$LOG_FILE" 2>&1 && any=1 || ok=0
-    log_info "Profil Default : suggestions Menu Démarrer désactivées, historique presse-papiers activé, Mode Jeu auto activé, enregistrement Game Bar en arrière-plan désactivé."
+    # Auto HDR (backlog docs/FEATURES.md #25) : clé confirmée par plusieurs sources
+    # communautaires concordantes (non documentée officiellement par Microsoft en tant que
+    # telle, mais le format "SwapEffectUpgradeEnable=1;AutoHDREnable=1;" est cohérent partout).
+    # N'a d'effet que sur un affichage HDR réellement détecté — inoffensif sinon.
+    $set_val "$ntuser_hive" 'Software\Microsoft\DirectX\UserGpuPreferences' "DirectXUserGlobalSettings" "string" "SwapEffectUpgradeEnable=1;AutoHDREnable=1;" \
+      --create-keys >>"$LOG_FILE" 2>&1 && any=1 || ok=0
+    # Presse-papiers cloud (backlog #39) : prépare la synchronisation, mais reste inerte tant
+    # qu'aucun compte Microsoft n'est connecté (le compte local créé par autounattend.xml
+    # n'en a pas) — clés confirmées par plusieurs sources communautaires concordantes.
+    $set_val "$ntuser_hive" 'Software\Microsoft\Clipboard' "EnableCloudClipboard" "dword" "1" \
+      --create-keys >>"$LOG_FILE" 2>&1 && any=1 || ok=0
+    $set_val "$ntuser_hive" 'Software\Microsoft\Clipboard' "CloudClipboardAutomaticUpload" "dword" "1" \
+      --create-keys >>"$LOG_FILE" 2>&1 && any=1 || ok=0
+    log_info "Profil Default : suggestions Menu Démarrer désactivées, historique presse-papiers activé (local + préparation cloud), Mode Jeu auto activé, enregistrement Game Bar en arrière-plan désactivé, Auto HDR activé."
   else
     log_warn "Ruche NTUSER.DAT du profil Default introuvable ($ntuser_hive) — section HKCU ignorée."
   fi

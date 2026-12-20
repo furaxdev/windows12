@@ -37,6 +37,16 @@
     Setup lui-même avant d'installer. BitLocker/Secure Boot fonctionnent normalement une
     fois Windows installé si le matériel les supporte réellement.
 
+  ⚠️ BypassNRO (backlog docs/FEATURES.md #13, "compte local par défaut à l'OOBE") :
+  - HKLM\SYSTEM\Setup\OOBE\BypassNRO=1 — même mécanisme (RunSynchronousCommand, passe
+    windowsPE). Contrairement à HideOnlineAccountScreens (qui saute l'écran UNE FOIS la
+    machine déjà connectée), BypassNRO évite le blocage réseau obligatoire introduit par
+    Microsoft en 22H2/23H2 sur Windows 11 Home qui, SANS cette clé, empêche de continuer
+    l'OOBE sans connexion internet active (et donc forcerait un compte Microsoft avant
+    même d'atteindre l'écran que HideOnlineAccountScreens saute). Mécanisme communautaire
+    largement documenté reprenant le même fichier BypassNRO.cmd que Microsoft a lui-même
+    inclus un temps dans ses propres images Insider — une clé de registre, pas un patch.
+
   Ce que ce fichier NE fait PAS :
   - Il ne partitionne PAS le disque à ta place (pas de section <DiskConfiguration>) —
     l'écran de sélection du disque/partition reste affiché, volontairement : c'est le
@@ -105,6 +115,10 @@
         <RunSynchronousCommand wcm:action="add">
           <Order>5</Order>
           <Path>reg.exe add HKLM\SYSTEM\Setup\LabConfig /v BypassCPUCheck /t REG_DWORD /d 1 /f</Path>
+        </RunSynchronousCommand>
+        <RunSynchronousCommand wcm:action="add">
+          <Order>6</Order>
+          <Path>reg.exe add HKLM\SYSTEM\Setup\OOBE /v BypassNRO /t REG_DWORD /d 1 /f</Path>
         </RunSynchronousCommand>
       </RunSynchronous>
       <ImageInstall>
