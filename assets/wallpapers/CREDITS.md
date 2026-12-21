@@ -1,11 +1,14 @@
 # Crédits — assets/wallpapers/
 
-## generated-blue-magenta.jpg / generated-teal-violet.jpg / generated-indigo-rose.jpg
+## generated-blue-magenta.jpg / generated-teal-violet.jpg / generated-indigo-rose.jpg / generated-lavender-rose.jpg
 
 - **Source** : générées procéduralement pour ce projet (`gen_wallpapers.py`, dégradés + bandes
   sinusoïdales superposées, Pillow) — AUCUNE ressource tierce, création 100% originale.
 - **Usage** : options de fond d'écran proposées dans l'écran "Personnaliser" de
-  `apps/oobe-welcome` (grille de choix), en complément de `furax-wave-primary.jpg` ci-dessous.
+  `apps/oobe-welcome` (grille de choix) et dans la fenêtre `apps/settings` (thème clair
+  « Blossom »), en complément de `furax-wave-primary.jpg` ci-dessous.
+- **`generated-lavender-rose.jpg`** (ajoutée le 21/12/2026) : version claire lavande → bleu clair
+  → rose, calquée sur le fond du thème clair de la vidéo concept (frame 456 s).
 - **Statut légal** : libre, pas de restriction (création du projet).
 
 ## furax-wave-primary.jpg

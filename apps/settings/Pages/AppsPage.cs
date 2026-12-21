@@ -5,69 +5,47 @@ using FuraxSettings.Native;
 
 namespace FuraxSettings.Pages;
 
-/// <summary>Page "Applications Furax" — active/désactive le démarrage automatique des
-/// apps déjà déposées par le builder (Cortana, Taskbar), si leurs modules expérimentaux
-/// étaient activés au build. Ne dépose ni ne compile rien elle-même : juste la clé Run.</summary>
+/// <summary>
+/// Page « Apps » — même grille que la vidéo (titre + lignes 824×88 à y 401/497/593/689) :
+/// active/désactive le démarrage automatique des apps Furax (clé Run, vrai appel registre)
+/// et donne accès à la page About Furax.
+/// </summary>
 internal static class AppsPage
 {
-    public static UIElement Build()
+    public static void Build(Canvas c)
     {
-        var stack = new StackPanel();
-        stack.Children.Add(SettingsChrome.SectionTitle("Applications Furax"));
+        Chrome.Title(c, "Apps");
 
-        stack.Children.Add(BuildToggleCard(
-            "Furax Cortana",
-            "Assistant local (100% offline), actions soumises à confirmation.",
-            "Windows12Cortana",
-            @"C:\Windows12\cortana\Cortana.exe"));
+        Chrome.Row(c, 401, "row_themes.png", "Furax Cortana",
+            "Assistant local (100% offline), actions soumises à confirmation",
+            right: Toggle("Windows12Cortana", @"C:\Windows12\cortana\Cortana.exe"));
 
-        stack.Children.Add(BuildToggleCard(
-            "Barre des tâches flottante",
-            "Remplace visuellement la barre des tâches par 3 pilules flottantes.",
-            "Windows12Taskbar",
-            @"C:\Windows12\taskbar\Taskbar.exe"));
+        Chrome.Row(c, 497, "row_background.png", "Barre des tâches flottante",
+            "Remplace visuellement la barre des tâches par 3 pilules flottantes",
+            right: Toggle("Windows12Taskbar", @"C:\Windows12\taskbar\Taskbar.exe"));
 
-        return new ScrollViewer { Content = stack, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+        Chrome.Row(c, 593, "row_colors.png", "Installed apps", "Uninstall, defaults, optional features");
+        Chrome.Row(c, 689, "row_lockscreen.png", "About Furax", "Ce panneau n'est pas le vrai Windows Settings",
+            () => Program.Navigate("about"));
     }
 
-    private static Border BuildToggleCard(string title, string description, string runValueName, string exePath)
+    private static CheckBox Toggle(string runValueName, string exePath)
     {
-        var card = SettingsChrome.Card(width: 760);
-        var row = new Grid();
-        row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        var toggle = new CheckBox { VerticalAlignment = VerticalAlignment.Center, IsChecked = SafeIsEnabled(runValueName) };
+        toggle.Checked += (_, _) => SafeSet(runValueName, exePath, true);
+        toggle.Unchecked += (_, _) => SafeSet(runValueName, exePath, false);
+        return toggle;
+    }
 
-        var textStack = new StackPanel();
-        textStack.Children.Add(new TextBlock
-        {
-            Text = title,
-            FontSize = 17,
-            FontWeight = FontWeights.SemiBold,
-            Foreground = Brushes.White,
-            Margin = new Thickness(0, 0, 0, 4),
-        });
-        textStack.Children.Add(new TextBlock
-        {
-            Text = description,
-            FontSize = 13,
-            Foreground = new SolidColorBrush(Color.FromArgb(0xCC, 0xFF, 0xFF, 0xFF)),
-            TextWrapping = TextWrapping.Wrap,
-            MaxWidth = 560,
-        });
-        Grid.SetColumn(textStack, 0);
-        row.Children.Add(textStack);
+    private static bool SafeIsEnabled(string runValueName)
+    {
+        try { return NativeMethods.IsAppAutostartEnabled(runValueName); }
+        catch { return false; }
+    }
 
-        var toggle = new CheckBox
-        {
-            VerticalAlignment = VerticalAlignment.Center,
-            IsChecked = NativeMethods.IsAppAutostartEnabled(runValueName),
-        };
-        toggle.Checked += (_, _) => NativeMethods.SetAppAutostart(runValueName, exePath, true);
-        toggle.Unchecked += (_, _) => NativeMethods.SetAppAutostart(runValueName, exePath, false);
-        Grid.SetColumn(toggle, 1);
-        row.Children.Add(toggle);
-
-        card.Child = row;
-        return card;
+    private static void SafeSet(string runValueName, string exePath, bool enabled)
+    {
+        try { NativeMethods.SetAppAutostart(runValueName, exePath, enabled); }
+        catch { /* pas bloquant */ }
     }
 }

@@ -1,145 +1,107 @@
+using System;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using FuraxSettings.Native;
 
 namespace FuraxSettings.Pages;
 
-/// <summary>Page "Personnalisation" — mêmes contrôles réels que apps/oobe-welcome (thème,
-/// accent, fond d'écran, police d'écriture), regroupés ici pour qu'ils restent accessibles
-/// à tout moment après l'OOBE, pas juste une fois au premier login.</summary>
+/// <summary>
+/// Page « Personalization » — calquée au pixel sur la frame 456 s de la vidéo :
+/// titre à (336,103) taille 40, aperçu du bureau (347,178) 332×189 bordure noire 4 px,
+/// « Select a theme to apply » à (707,162), 6 vignettes 128×72 (x 707/849/991, y 209/296),
+/// puis les 4 lignes 824×88 à y 401/497/593/689 (icônes = crops de la vidéo).
+/// </summary>
 internal static class PersonalizePage
 {
-    private static readonly (string Name, byte R, byte G, byte B)[] AccentChoices =
+    /// <summary>Thème associé à chaque vignette (sombre ? + fond d'écran réel appliqué).</summary>
+    private static readonly (bool Dark, string Wallpaper)[] Themes =
     {
-        ("Violet", 0xA7, 0x8B, 0xFA),
-        ("Magenta", 0xF4, 0x72, 0xB6),
-        ("Bleu nuit", 0x3B, 0x4E, 0xE0),
-        ("Turquoise", 0x2D, 0xD4, 0xBF),
+        (true, "wallpaper-0-primary.jpg"),
+        (false, "wallpaper-4-lavender-rose.jpg"),
+        (false, "wallpaper-2-teal-violet.jpg"),
+        (true, "wallpaper-3-indigo-rose.jpg"),
+        (true, "wallpaper-1-blue-magenta.jpg"),
+        (false, "wallpaper-4-lavender-rose.jpg"),
     };
 
-    public static UIElement Build()
+    public static void Build(Canvas c)
     {
-        var scroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
-        var stack = new StackPanel();
-        stack.Children.Add(SettingsChrome.SectionTitle("Personnalisation"));
+        Chrome.Title(c, "Personalization");
 
-        var card = SettingsChrome.Card(width: 760);
-        var inner = new StackPanel();
-
-        inner.Children.Add(SettingsChrome.Label("Thème"));
-        var themeRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 24) };
-        var darkBtn = PillButton("Sombre", false);
-        var lightBtn = PillButton("Clair", false);
-        darkBtn.Margin = new Thickness(0, 0, 12, 0);
-        darkBtn.Click += (_, _) => { NativeMethods.SetDarkMode(true); Highlight(darkBtn, lightBtn); };
-        lightBtn.Click += (_, _) => { NativeMethods.SetDarkMode(false); Highlight(lightBtn, darkBtn); };
-        themeRow.Children.Add(darkBtn);
-        themeRow.Children.Add(lightBtn);
-        inner.Children.Add(themeRow);
-        Highlight(darkBtn, lightBtn);
-
-        inner.Children.Add(SettingsChrome.Label("Couleur d'accent"));
-        var accentRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 24) };
-        foreach (var (name, r, g, b) in AccentChoices)
+        // aperçu du bureau (crop exact de la vidéo, bordure noire 4 px rayon 16)
+        var preview = new Border
         {
-            var swatch = new Border
-            {
-                Width = 44,
-                Height = 44,
-                CornerRadius = new CornerRadius(999),
-                Background = new SolidColorBrush(Color.FromRgb(r, g, b)),
-                Margin = new Thickness(0, 0, 12, 0),
-                Cursor = Cursors.Hand,
-                ToolTip = name,
-            };
-            swatch.MouseLeftButtonUp += (_, _) => NativeMethods.SetAccentColor(r, g, b);
-            accentRow.Children.Add(swatch);
-        }
-        inner.Children.Add(accentRow);
+            Width = 332,
+            Height = 189,
+            CornerRadius = new CornerRadius(16),
+            BorderBrush = Brushes.Black,
+            BorderThickness = new Thickness(4),
+            Child = new Image { Source = Assets.Get("preview_light.png"), Stretch = Stretch.Fill },
+        };
+        Canvas.SetLeft(preview, 347);
+        Canvas.SetTop(preview, 178);
+        c.Children.Add(preview);
 
-        inner.Children.Add(SettingsChrome.Label("Fond d'écran"));
-        var wallpaperGrid = new UniformGrid { Columns = 4, Margin = new Thickness(0, 0, 0, 24) };
-        foreach (var logicalName in WallpaperAssets.LogicalNames)
+        c.Children.Add(Chrome.Text("Select a theme to apply", 707, 162, 22, Theme.Text));
+
+        // 6 vignettes de thèmes (crops 128×72 de la vidéo)
+        for (var i = 0; i < 6; i++)
         {
-            var brush = WallpaperAssets.LoadBrush(logicalName);
-            var thumb = new Border
+            double x = 707 + (i % 3) * 142;
+            double y = 209 + (i / 3) * 87;
+
+            var img = new Image
             {
-                Width = 140,
-                Height = 80,
-                CornerRadius = new CornerRadius(8),
-                Background = (Brush?)brush ?? Brushes.DimGray,
-                Margin = new Thickness(0, 0, 10, 0),
+                Source = Assets.Get($"theme_{i + 1}.png"),
+                Width = 128,
+                Height = 72,
+                Stretch = Stretch.Fill,
                 Cursor = Cursors.Hand,
             };
-            thumb.MouseLeftButtonUp += (_, _) =>
+            Canvas.SetLeft(img, x);
+            Canvas.SetTop(img, y);
+            var index = i;
+            img.MouseLeftButtonUp += (_, _) => ApplyTheme(index);
+            c.Children.Add(img);
+
+            if (i == Program.CurrentTheme)
             {
-                var path = NativeMethods.ExtractEmbeddedImage(logicalName);
-                if (path is not null) NativeMethods.SetWallpaper(path);
-                foreach (var child in wallpaperGrid.Children)
-                    if (child is Border b2) b2.BorderThickness = new Thickness(0);
-                thumb.BorderBrush = Brushes.White;
-                thumb.BorderThickness = new Thickness(3);
-            };
-            wallpaperGrid.Children.Add(thumb);
+                var sel = new Border
+                {
+                    Width = 128,
+                    Height = 72,
+                    CornerRadius = new CornerRadius(10),
+                    BorderBrush = Brushes.White,
+                    BorderThickness = new Thickness(2),
+                    IsHitTestVisible = false,
+                };
+                Canvas.SetLeft(sel, x);
+                Canvas.SetTop(sel, y);
+                c.Children.Add(sel);
+            }
         }
-        inner.Children.Add(wallpaperGrid);
 
-        inner.Children.Add(SettingsChrome.Label("Police d'écriture"));
-        var fontCombo = new ComboBox { Width = 260, HorizontalAlignment = HorizontalAlignment.Left };
-        fontCombo.Items.Add("Segoe UI (par défaut)");
-        fontCombo.Items.Add("Inter");
-        fontCombo.Items.Add("Manrope");
-        fontCombo.SelectedIndex = 0;
-        fontCombo.SelectionChanged += (_, _) =>
-        {
-            var choice = fontCombo.SelectedItem as string;
-            NativeMethods.SetSystemFontSubstitute(choice switch
-            {
-                "Inter" => "Inter",
-                "Manrope" => "Manrope",
-                _ => null,
-            });
-        };
-        inner.Children.Add(fontCombo);
-
-        card.Child = inner;
-        stack.Children.Add(card);
-        scroll.Content = stack;
-        return scroll;
+        // lignes (mêmes coordonnées que la vidéo)
+        Chrome.Row(c, 401, "row_background.png", "Background", "Background image, color, slideshow");
+        Chrome.Row(c, 497, "row_colors.png", "Colors", "Accent color, transparency effects color theme");
+        Chrome.Row(c, 593, "row_themes.png", "Themes", "Install, create, manage");
+        Chrome.Row(c, 689, "row_lockscreen.png", "Lock screen", "Lock screen apps, animations");
     }
 
-    private static Button PillButton(string text, bool primary)
+    private static void ApplyTheme(int index)
     {
-        var button = new Button
+        if (index < 0 || index >= Themes.Length)
         {
-            Content = text,
-            FontSize = 14,
-            Foreground = Brushes.White,
-            Padding = new Thickness(22, 9, 22, 9),
-            Cursor = Cursors.Hand,
-        };
-        var template = new ControlTemplate(typeof(Button));
-        var borderFactory = new FrameworkElementFactory(typeof(Border));
-        borderFactory.SetValue(Border.CornerRadiusProperty, new CornerRadius(999));
-        borderFactory.SetValue(Border.BackgroundProperty, primary
-            ? new LinearGradientBrush(Color.FromRgb(0xA7, 0x8B, 0xFA), Color.FromRgb(0xF4, 0x72, 0xB6), 0)
-            : new SolidColorBrush(Color.FromArgb(0x22, 0xFF, 0xFF, 0xFF)));
-        borderFactory.Name = "Chrome";
-        var contentFactory = new FrameworkElementFactory(typeof(ContentPresenter));
-        contentFactory.SetValue(ContentPresenter.HorizontalAlignmentProperty, HorizontalAlignment.Center);
-        contentFactory.SetValue(ContentPresenter.VerticalAlignmentProperty, VerticalAlignment.Center);
-        borderFactory.AppendChild(contentFactory);
-        template.VisualTree = borderFactory;
-        button.Template = template;
-        return button;
-    }
-
-    private static void Highlight(Button selected, Button other)
-    {
-        selected.Opacity = 1.0;
-        other.Opacity = 0.6;
+            return;
+        }
+        var (dark, wallpaper) = Themes[index];
+        Theme.Dark = dark;
+        Program.CurrentTheme = index;
+        try { NativeMethods.SetDarkMode(dark); } catch { /* non bloquant */ }
+        var path = NativeMethods.ExtractEmbeddedImage(wallpaper);
+        if (path is not null) NativeMethods.SetWallpaper(path);
+        Program.Rebuild();
     }
 }
