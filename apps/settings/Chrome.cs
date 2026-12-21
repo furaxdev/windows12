@@ -1,3 +1,4 @@
+using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -6,397 +7,198 @@ using System.Windows.Media;
 namespace FuraxSettings;
 
 /// <summary>
-/// Constructeurs d'éléments de la fenêtre « Settings » : barre de titre (≡ ⚙ Settings + onglet
-/// central en dégradé + boutons fenêtre), barre latérale (profil, recherche, 11 catégories),
-/// lignes de réglage et icônes (police Segoe MDL2 Assets, comme les icônes filaires de la vidéo).
+/// Fenêtre « Settings » reconstruite au pixel près d'après la vidéo concept :
+/// coordonnées, tailles, couleurs et icônes relevées sur les frames 444 s (sombre) et
+/// 456 s (clair) en 1920×1080 — la fenêtre y mesure 1188×776 px (c'est la taille de l'app).
+/// Tout est posé en absolu dans un Canvas, avec les crops d'icônes de la vidéo.
 /// </summary>
 internal static class Chrome
 {
-    private static readonly FontFamily IconFont = new("Segoe MDL2 Assets");
-    private static readonly FontFamily EmojiFont = new("Segoe UI Emoji");
+    public const double W = 1188;
+    public const double H = 776;
 
-    /// <summary>Les catégories de la barre latérale, dans l'ordre exact de la vidéo (frame 456 s).</summary>
-    public static readonly (string Key, string Emoji, string Label)[] NavItems =
+    /// <summary>Catégories de la sidebar dans l'ordre de la vidéo (11), avec leur crop d'icône.</summary>
+    public static readonly (string Key, string Label, string Asset)[] NavItems =
     {
-        ("system", "🖥️", "System"),
-        ("bluetooth", "📡", "Bluetooth & devices"),
-        ("network", "🌐", "Network & Internet"),
-        ("personalization", "🎨", "Personalization"),
-        ("apps", "🧩", "Apps"),
-        ("accounts", "👤", "Accounts"),
-        ("time", "🕒", "Time & language"),
-        ("gaming", "🎮", "Gaming"),
-        ("accessibility", "♿", "Accessibility"),
-        ("privacy", "🛡️", "Privacy & security"),
-        ("update", "🔄", "Windows Update"),
-        ("about", "ℹ️", "About Furax"),
+        ("system", "System", "nav_system.png"),
+        ("bluetooth", "Bluetooth & devices", "nav_bluetooth.png"),
+        ("network", "Network & Internet", "nav_network.png"),
+        ("personalization", "Personalization", "nav_personalization.png"),
+        ("apps", "Apps", "nav_apps.png"),
+        ("accounts", "Accounts", "nav_accounts.png"),
+        ("time", "Time & language", "nav_time.png"),
+        ("gaming", "Gaming", "nav_gaming.png"),
+        ("accessibility", "Accessibility", "nav_accessibility.png"),
+        ("privacy", "Privacy & security", "nav_privacy.png"),
+        ("update", "Windows Update", "nav_update.png"),
     };
 
-    // ------------------------------------------------------------------ icônes
+    /// <summary>Ordonnée (centre) de l'icône de nav k — mesuré : 393,5 px et pas de 44,5 px dans la vidéo.</summary>
+    public static double NavCenter(int k) => 271.5 + 44.5 * k;
 
-    public static TextBlock Glyph(string code, double size, Brush? brush = null) => new()
+    public static TextBlock Text(string s, double x, double y, double size, Brush brush, FontWeight? weight = null)
     {
-        Text = char.ConvertFromUtf32(Convert.ToInt32(code, 16)),
-        FontFamily = IconFont,
-        FontSize = size,
-        Foreground = brush ?? Theme.Glyph,
-        VerticalAlignment = VerticalAlignment.Center,
-        HorizontalAlignment = HorizontalAlignment.Center,
-    };
-
-    public static TextBlock Emoji(string emoji, double size) => new()
-    {
-        Text = emoji,
-        FontFamily = EmojiFont,
-        FontSize = size,
-        VerticalAlignment = VerticalAlignment.Center,
-        HorizontalAlignment = HorizontalAlignment.Center,
-    };
+        var t = new TextBlock
+        {
+            Text = s,
+            FontSize = size,
+            Foreground = brush,
+            FontWeight = weight ?? FontWeights.Normal,
+            FontFamily = new FontFamily("Segoe UI Variable Text, Segoe UI"),
+        };
+        TextOptions.SetTextFormattingMode(t, TextFormattingMode.Ideal);
+        Canvas.SetLeft(t, x);
+        Canvas.SetTop(t, y);
+        return t;
+    }
 
     // ------------------------------------------------------------------ barre de titre
 
-    public static FrameworkElement TopBar(Window w)
+    public static void TopBar(Canvas c, Window w)
     {
-        var bar = new Grid { Height = 48, Background = Brushes.Transparent };
-        bar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        bar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        bar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-
-        // Drag de la fenêtre + double-clic = agrandir/restaurer
-        bar.MouseLeftButtonDown += (_, e) =>
+        // zone de drag (derrière le reste : ajoutée en premier)
+        var drag = new Border { Width = W, Height = 90, Background = Brushes.Transparent };
+        drag.MouseLeftButtonDown += (_, e) =>
         {
-            if (e.ClickCount == 2) { ToggleMaximize(w); return; }
+            if (e.ClickCount == 2) { Program.ToggleMax(w); return; }
             if (e.ButtonState == MouseButtonState.Pressed)
             {
                 try { w.DragMove(); } catch { /* déjà relâché */ }
             }
         };
+        c.Children.Add(drag);
 
-        // ---- gauche : ≡ ⚙ Settings ----
-        var left = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(18, 0, 0, 0) };
-        left.Children.Add(Glyph("E700", 17));
-        left.Children.Add(new Border { Width = 16 });
-        left.Children.Add(Glyph("E713", 16));
-        left.Children.Add(new Border { Width = 8 });
-        left.Children.Add(new TextBlock { Text = "Settings", FontSize = 14, Foreground = Theme.Text, VerticalAlignment = VerticalAlignment.Center });
-        Grid.SetColumn(left, 0);
-        bar.Children.Add(left);
-
-        // ---- centre : onglet « ⚙ Settings  + » en dégradé + × ----
-        var center = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        var p = Theme.Dark ? "d" : "";
+        c.Children.Add(Assets.Img(p + "burger.png", 25, 32));
+        c.Children.Add(Assets.Img(p + "gear.png", 76, 34));
+        c.Children.Add(Text("Settings", 122, 33, 19, Theme.Text));
 
         var tab = new Border
         {
-            Height = 30,
-            Width = 330,
-            CornerRadius = new CornerRadius(8),
+            Width = 254,
+            Height = 48,
+            CornerRadius = new CornerRadius(10),
             Background = Theme.TabGradient(),
         };
-        var tabGrid = new Grid();
-        tabGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        tabGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        tabGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        Canvas.SetLeft(tab, 301);
+        Canvas.SetTop(tab, 23);
+        c.Children.Add(tab);
 
-        var tabLeft = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0) };
-        tabLeft.Children.Add(Glyph("E713", 13, Brushes.White));
-        tabLeft.Children.Add(new Border { Width = 8 });
-        tabLeft.Children.Add(new TextBlock { Text = "Settings", FontSize = 13, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center });
-        tabGrid.Children.Add(tabLeft);
+        c.Children.Add(Assets.Img("tab_gear.png", 312, 30));
+        c.Children.Add(Text("Settings", 342, 36, 17, Brushes.White));
+        c.Children.Add(Assets.Img("tab_plus.png", 507, 28));
 
-        var plus = Glyph("E710", 14, Brushes.White);
-        plus.HorizontalAlignment = HorizontalAlignment.Right;
-        plus.Margin = new Thickness(0, 0, 12, 0);
-        plus.Cursor = Cursors.Hand;
-        Grid.SetColumn(plus, 2);
-        tabGrid.Children.Add(plus);
-        tab.Child = tabGrid;
-        center.Children.Add(tab);
-
-        var tabClose = Glyph("E8BB", 10, Theme.Glyph);
-        tabClose.Margin = new Thickness(10, 0, 0, 0);
+        var tabClose = Assets.Img(Theme.Dark ? "dtab_close.png" : "tab_close.png", 571, 34);
         tabClose.Cursor = Cursors.Hand;
         tabClose.MouseLeftButtonUp += (_, _) => w.Close();
-        center.Children.Add(tabClose);
+        c.Children.Add(tabClose);
 
-        Grid.SetColumn(center, 1);
-        bar.Children.Add(center);
-
-        // ---- droite : −  □  × ----
-        var right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) };
-        right.Children.Add(WindowButton("E921", () => w.WindowState = WindowState.Minimized));
-        right.Children.Add(WindowButton("E922", () => ToggleMaximize(w)));
-        right.Children.Add(WindowButton("E8BB", () => w.Close()));
-        Grid.SetColumn(right, 2);
-        bar.Children.Add(right);
-
-        return bar;
-    }
-
-    private static Border WindowButton(string glyph, Action onClick)
-    {
-        var b = new Border
-        {
-            Width = 40,
-            Height = 30,
-            CornerRadius = new CornerRadius(6),
-            Background = Brushes.Transparent,
-            Cursor = Cursors.Hand,
-            Child = Glyph(glyph, 11),
-        };
-        b.MouseEnter += (_, _) => b.Background = Theme.NavHover;
-        b.MouseLeave += (_, _) => b.Background = Brushes.Transparent;
-        b.MouseLeftButtonUp += (_, _) => onClick();
-        return b;
-    }
-
-    private static void ToggleMaximize(Window w)
-    {
-        if (w.WindowState == WindowState.Maximized)
-        {
-            w.WindowState = WindowState.Normal;
-        }
-        else
-        {
-            // la fenêtre est sans bord : on prend tout l'écran de travail
-            w.WindowState = WindowState.Normal;
-            var wa = SystemParameters.WorkArea;
-            w.Left = wa.Left;
-            w.Top = wa.Top;
-            w.Width = wa.Width;
-            w.Height = wa.Height;
-        }
+        c.Children.Add(Assets.Img(p + "win_min.png", 1049, 32));
+        var max = Assets.Img(p + "win_max.png", 1093, 32);
+        max.Cursor = Cursors.Hand;
+        max.MouseLeftButtonUp += (_, _) => Program.ToggleMax(w);
+        c.Children.Add(max);
+        var close = Assets.Img(p + "win_close.png", 1135, 32);
+        close.Cursor = Cursors.Hand;
+        close.MouseLeftButtonUp += (_, _) => w.Close();
+        c.Children.Add(close);
     }
 
     // ------------------------------------------------------------------ barre latérale
 
-    public static FrameworkElement Sidebar()
+    public static void Sidebar(Canvas c)
     {
-        var panel = new StackPanel { Margin = new Thickness(16, 4, 8, 0) };
+        c.Children.Add(Assets.Img("avatar.png", 23, 106));
+        c.Children.Add(Text(Environment.UserName, 111, 99, 30, Theme.Text, FontWeights.SemiBold));
+        c.Children.Add(Text("Local account", 111, 142, 16, Theme.TextMuted));
 
-        // ---- profil : avatar 🌻 + nom + « … » ----
-        var profile = new Grid { Margin = new Thickness(6, 6, 0, 16) };
-        profile.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(50) });
-        profile.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        profile.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-
-        var avatar = new Border
+        // recherche (boîte blanche 271×39, rayon 10)
+        var box = new Border
         {
-            Width = 42,
-            Height = 42,
-            CornerRadius = new CornerRadius(21),
-            Background = new RadialGradientBrush(Theme.Hex("#FFD36E"), Theme.Hex("#F26430")),
-            Child = Emoji("🌻", 20),
-        };
-        profile.Children.Add(avatar);
-
-        var names = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0) };
-        names.Children.Add(new TextBlock { Text = Environment.UserName, FontSize = 19, FontWeight = FontWeights.SemiBold, Foreground = Theme.Text });
-        names.Children.Add(new TextBlock { Text = "Local account", FontSize = 11, Foreground = Theme.TextMuted, Margin = new Thickness(0, 1, 0, 0) });
-        Grid.SetColumn(names, 1);
-        profile.Children.Add(names);
-
-        var menu = Glyph("E712", 14, Theme.Chevron);
-        Grid.SetColumn(menu, 2);
-        profile.Children.Add(menu);
-        panel.Children.Add(profile);
-
-        // ---- recherche « Search anything » ----
-        var search = new Border
-        {
-            Height = 36,
+            Width = 271,
+            Height = 39,
             CornerRadius = new CornerRadius(10),
             Background = Theme.SearchBg,
-            BorderBrush = Theme.SearchBorder,
-            BorderThickness = new Thickness(1),
-            Margin = new Thickness(0, 0, 0, 14),
         };
-        var sg = new Grid();
-        sg.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        sg.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        var mag = Glyph("E721", 14, Theme.Text);
-        mag.Margin = new Thickness(12, 0, 8, 0);
-        sg.Children.Add(mag);
-        var box = new TextBox
-        {
-            BorderThickness = new Thickness(0),
-            Background = Brushes.Transparent,
-            Foreground = Theme.Text,
-            CaretBrush = Theme.Text,
-            FontSize = 13,
-            VerticalContentAlignment = VerticalAlignment.Center,
-        };
-        var placeholder = new TextBlock
-        {
-            Text = "Search anything",
-            FontSize = 13,
-            Foreground = Theme.TextMuted,
-            VerticalAlignment = VerticalAlignment.Center,
-            IsHitTestVisible = false,
-        };
-        box.TextChanged += (_, _) => placeholder.Visibility = box.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
-        Grid.SetColumn(box, 1);
-        sg.Children.Add(box);
-        Grid.SetColumn(placeholder, 1);
-        sg.Children.Add(placeholder);
-        search.Child = sg;
-        panel.Children.Add(search);
+        Canvas.SetLeft(box, 16);
+        Canvas.SetTop(box, 189);
+        c.Children.Add(box);
+        c.Children.Add(Assets.Img(Theme.Dark ? "dsearch.png" : "search.png", 24, 195));
+        c.Children.Add(Text("Search anything", 62, 197, 18, Theme.TextMuted));
 
-        // ---- catégories ----
-        foreach (var item in NavItems)
+        for (var k = 0; k < NavItems.Length; k++)
         {
-            panel.Children.Add(NavItem(item.Key, item.Emoji, item.Label, Program.CurrentPage == item.Key));
-        }
+            var (key, label, asset) = NavItems[k];
+            var cy = NavCenter(k);
 
-        return panel;
-    }
-
-    private static FrameworkElement NavItem(string key, string emoji, string label, bool selected)
-    {
-        var b = new Border
-        {
-            Height = 37,
-            CornerRadius = new CornerRadius(8),
-            Background = selected ? Theme.NavSelected : Brushes.Transparent,
-            Cursor = Cursors.Hand,
-            Margin = new Thickness(0, 0, 0, 2),
-        };
-        var g = new Grid();
-        g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(4) });
-        g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(34) });
-        g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-
-        if (selected)
-        {
-            var bar = new Border
+            if (Program.CurrentPage == key)
             {
-                Width = 3,
-                Height = 18,
-                CornerRadius = new CornerRadius(2),
-                Background = Theme.NavBar,
-                HorizontalAlignment = HorizontalAlignment.Left,
-                VerticalAlignment = VerticalAlignment.Center,
-            };
-            Grid.SetColumn(bar, 0);
-            g.Children.Add(bar);
+                var hl = new Border
+                {
+                    Width = 271,
+                    Height = 36,
+                    CornerRadius = new CornerRadius(10),
+                    Background = Theme.NavSelected,
+                };
+                Canvas.SetLeft(hl, 16);
+                Canvas.SetTop(hl, cy - 18);
+                c.Children.Add(hl);
+            }
+
+            var icon = Assets.Img((Theme.Dark ? "nd_" : "nav_") + asset.Substring(4), 38, cy - 14);
+            icon.Cursor = Cursors.Hand;
+            icon.MouseLeftButtonUp += (_, _) => Program.Navigate(key);
+            c.Children.Add(icon);
+
+            var lbl = Text(label, 78, cy - 13, 19, Theme.Text);
+            lbl.Cursor = Cursors.Hand;
+            lbl.MouseLeftButtonUp += (_, _) => Program.Navigate(key);
+            c.Children.Add(lbl);
         }
-
-        var ic = Emoji(emoji, 14);
-        Grid.SetColumn(ic, 1);
-        g.Children.Add(ic);
-
-        var txt = new TextBlock { Text = label, FontSize = 13, Foreground = Theme.Text, VerticalAlignment = VerticalAlignment.Center };
-        Grid.SetColumn(txt, 2);
-        g.Children.Add(txt);
-
-        b.Child = g;
-        if (!selected)
-        {
-            b.MouseEnter += (_, _) => b.Background = Theme.NavHover;
-            b.MouseLeave += (_, _) => b.Background = Brushes.Transparent;
-        }
-        b.MouseLeftButtonUp += (_, _) => Program.Navigate(key);
-        return b;
     }
 
     // ------------------------------------------------------------------ contenu
 
-    public static TextBlock PageTitle(string text) => new()
-    {
-        Text = text,
-        FontSize = 30,
-        FontWeight = FontWeights.SemiBold,
-        Foreground = Theme.Text,
-        Margin = new Thickness(0, 0, 0, 14),
-    };
+    public static void Title(Canvas c, string text) => c.Children.Add(Text(text, 336, 103, 40, Theme.Text, FontWeights.SemiBold));
 
-    public static Border Card(double padding = 16, double marginBottom = 12) => new()
+    /// <summary>Ligne de réglage : carte 824×88 à x=333, icône crop 30×28, titre, sous-titre, chevron.</summary>
+    public static Border Row(Canvas c, double top, string iconAsset, string title, string subtitle, Action? onClick = null, UIElement? right = null)
     {
-        CornerRadius = new CornerRadius(14),
-        Background = Theme.Row,
-        BorderBrush = Theme.RowBorder,
-        BorderThickness = new Thickness(1),
-        Padding = new Thickness(padding),
-        Margin = new Thickness(0, 0, 0, marginBottom),
-    };
-
-    /// <summary>Ligne de réglage : icône filaire à gauche, titre + sous-titre, chevron à droite.</summary>
-    public static Border Row(string icon, string title, string subtitle, Action? onClick = null, bool chevron = true, UIElement? right = null)
-    {
-        var b = new Border
+        var rect = new Border
         {
-            CornerRadius = new CornerRadius(14),
-            Background = Theme.Row,
-            BorderBrush = Theme.RowBorder,
+            Width = 824,
+            Height = 88,
+            CornerRadius = new CornerRadius(16),
+            Background = Theme.Card,
+            BorderBrush = Theme.CardBorder,
             BorderThickness = new Thickness(1),
-            Padding = new Thickness(16, 11, 14, 11),
-            Margin = new Thickness(0, 0, 0, 10),
             Cursor = onClick != null ? Cursors.Hand : Cursors.Arrow,
         };
-        var g = new Grid();
-        g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(46) });
-        g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        Canvas.SetLeft(rect, 333);
+        Canvas.SetTop(rect, top);
+        c.Children.Add(rect);
 
-        var ic = Glyph(icon, 21, Theme.Glyph);
-        ic.HorizontalAlignment = HorizontalAlignment.Left;
-        g.Children.Add(ic);
-
-        var st = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        st.Children.Add(new TextBlock { Text = title, FontSize = 16, FontWeight = FontWeights.SemiBold, Foreground = Theme.Text });
-        st.Children.Add(new TextBlock { Text = subtitle, FontSize = 11.5, Foreground = Theme.TextMuted, Margin = new Thickness(0, 2, 0, 0) });
-        Grid.SetColumn(st, 1);
-        g.Children.Add(st);
+        c.Children.Add(Assets.Img(iconAsset, 364, top + 30));
+        c.Children.Add(Text(title, 414, top + 17, 26, Theme.Text, FontWeights.SemiBold));
+        c.Children.Add(Text(subtitle, 414, top + 51, 15, Theme.TextMuted));
 
         if (right != null)
         {
-            Grid.SetColumn(right, 2);
-            g.Children.Add(right);
+            Canvas.SetRight(right, 24);
+            Canvas.SetTop(right, top + 28);
+            c.Children.Add(right);
         }
-        else if (chevron)
+        else
         {
-            var ch = Glyph("E76C", 12, Theme.Chevron);
-            Grid.SetColumn(ch, 2);
-            g.Children.Add(ch);
+            c.Children.Add(Assets.Img(Theme.Dark ? "dchevron.png" : "chevron.png", 1113, top + 29));
         }
 
-        b.Child = g;
-        b.MouseEnter += (_, _) => b.Background = Theme.RowHover;
-        b.MouseLeave += (_, _) => b.Background = Theme.Row;
+        rect.MouseEnter += (_, _) => rect.Background = Theme.CardHover;
+        rect.MouseLeave += (_, _) => rect.Background = Theme.Card;
         if (onClick != null)
         {
-            b.MouseLeftButtonUp += (_, _) => onClick();
+            rect.MouseLeftButtonUp += (_, _) => onClick();
         }
-        return b;
-    }
-
-    /// <summary>Ligne dépliable : un clic sur la ligne ouvre/ferme le panneau de contrôle.</summary>
-    public static FrameworkElement Expandable(string icon, string title, string subtitle, UIElement content, bool openByDefault = false)
-    {
-        var host = new StackPanel { Margin = new Thickness(0, 0, 0, 0) };
-        var panel = new Border
-        {
-            CornerRadius = new CornerRadius(12),
-            Background = Theme.Row,
-            BorderBrush = Theme.RowBorder,
-            BorderThickness = new Thickness(1),
-            Padding = new Thickness(16, 12, 16, 14),
-            Margin = new Thickness(16, 0, 16, 12),
-            Visibility = openByDefault ? Visibility.Visible : Visibility.Collapsed,
-            Child = content,
-        };
-        var chevron = Glyph("E70D", 11, Theme.Chevron);
-        chevron.RenderTransform = new RotateTransform(openByDefault ? 0 : -90);
-        chevron.RenderTransformOrigin = new Point(0.5, 0.5);
-
-        var row = Row(icon, title, subtitle, null, false, chevron);
-        row.MouseLeftButtonUp += (_, _) =>
-        {
-            var open = panel.Visibility != Visibility.Visible;
-            panel.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
-            chevron.RenderTransform = new RotateTransform(open ? 0 : -90);
-        };
-        host.Children.Add(row);
-        host.Children.Add(panel);
-        return host;
+        return rect;
     }
 }

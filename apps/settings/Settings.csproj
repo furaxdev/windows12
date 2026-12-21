@@ -22,6 +22,7 @@
     <EmbeddedResource Include="..\..\assets\wallpapers\generated-teal-violet.jpg" LogicalName="wallpaper-2-teal-violet.jpg" />
     <EmbeddedResource Include="..\..\assets\wallpapers\generated-indigo-rose.jpg" LogicalName="wallpaper-3-indigo-rose.jpg" />
     <EmbeddedResource Include="..\..\assets\wallpapers\generated-lavender-rose.jpg" LogicalName="wallpaper-4-lavender-rose.jpg" />
+    <EmbeddedResource Include="assets\*.png" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

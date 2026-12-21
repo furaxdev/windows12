@@ -1,14 +1,14 @@
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 
 namespace FuraxSettings;
 
 /// <summary>
-/// Palette de la fenêtre « Settings » — couleurs et matières relevées sur la vidéo concept
-/// (frames 444 s thème sombre / 456 s thème clair) : verre lavande → rose en clair,
-/// bleu nuit → violet avec halo magenta en sombre, onglet central en dégradé magenta → bleu,
-/// sélection de la navigation en bleu #1E6FD9.
+/// Palette + fond de la fenêtre « Settings », échantillonnés directement sur la vidéo concept
+/// (frames 444 s thème sombre / 456 s thème clair) : fond = dégradé bilinéaire des 4 coins,
+/// carte = blanc 30 % (clair) / 5 % (sombre), texte noir franc (clair) / blanc (sombre),
+/// onglet central = dégradé magenta → bleu relevé toutes les ~43 px sur la vidéo.
 /// </summary>
 internal static class Theme
 {
@@ -22,101 +22,58 @@ internal static class Theme
         return new SolidColorBrush(c);
     }
 
-    // ---- textes ----
-    public static Brush Text => Solid(Dark ? "#F7F4FF" : "#1B1B22");
-    public static Brush TextMuted => Solid(Dark ? "#BDB5D9" : "#5C5970");
+    // ---- textes (échantillonnés : noir franc en clair, blanc en sombre) ----
+    public static Brush Text => Solid(Dark ? "#F1EDFF" : "#12121A");
+    public static Brush TextMuted => Solid(Dark ? "#A9A2C6" : "#33333F");
 
-    // ---- cartes / lignes ----
-    public static Brush Row => Solid(Dark ? "#14FFFFFF" : "#59FFFFFF");
-    public static Brush RowHover => Solid(Dark ? "#2EFFFFFF" : "#8CFFFFFF");
-    public static Brush RowBorder => Solid(Dark ? "#1FFFFFFF" : "#4DFFFFFF");
+    // ---- cartes : blanc ~30 % en clair (224/210/252 posé sur 208/192/244), ~5 % en sombre ----
+    public static Brush Card => Solid(Dark ? "#0DFFFFFF" : "#4DFFFFFF");
+    public static Brush CardHover => Solid(Dark ? "#1FFFFFFF" : "#73FFFFFF");
+    public static Brush CardBorder => Solid(Dark ? "#14FFFFFF" : "#33FFFFFF");
 
-    // ---- barre latérale ----
-    public static Brush NavSelected => Solid(Dark ? "#26FFFFFF" : "#73FFFFFF");
-    public static Brush NavHover => Solid(Dark ? "#14FFFFFF" : "#40FFFFFF");
-    public static Brush NavBar => Solid("#1E6FD9");
+    // ---- sélection nav (234/221/252 sur fond 208/192/244 → blanc 55 %) ----
+    public static Brush NavSelected => Solid(Dark ? "#1CFFFFFF" : "#8CFFFFFF");
 
-    // ---- recherche ----
-    public static Brush SearchBg => Dark ? Solid("#1FFFFFFF") : Solid("#F2FFFFFF");
-    public static Brush SearchBorder => Solid(Dark ? "#33FFFFFF" : "#38000000");
+    // ---- recherche (blanche en clair) ----
+    public static Brush SearchBg => Dark ? Solid("#12FFFFFF") : Solid("#FFFFFFFF");
 
-    // ---- glyphes ----
-    public static Brush Glyph => Solid(Dark ? "#F5F2FF" : "#25232E");
-    public static Brush Chevron => Solid(Dark ? "#CFC8E6" : "#3A3850");
-
-    // ---- onglet central : dégradé magenta → violet → bleu ----
+    // ---- dégradé de l'onglet central (relevé sur la vidéo toutes les ~43 px) ----
     public static LinearGradientBrush TabGradient()
     {
-        var g = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 0) };
-        g.GradientStops.Add(new GradientStop(Hex("#D12A93"), 0));
-        g.GradientStops.Add(new GradientStop(Hex("#7B3BC9"), 0.5));
-        g.GradientStops.Add(new GradientStop(Hex("#2B7CD3"), 1));
+        var g = new LinearGradientBrush { StartPoint = new Point(0, 0.5), EndPoint = new Point(1, 0.5) };
+        g.GradientStops.Add(new GradientStop(Hex("#CB2A94"), 0));
+        g.GradientStops.Add(new GradientStop(Hex("#B93AA4"), 0.17));
+        g.GradientStops.Add(new GradientStop(Hex("#9E4EB9"), 0.35));
+        g.GradientStops.Add(new GradientStop(Hex("#8762CB"), 0.52));
+        g.GradientStops.Add(new GradientStop(Hex("#6A74DD"), 0.70));
+        g.GradientStops.Add(new GradientStop(Hex("#5285F0"), 0.87));
+        g.GradientStops.Add(new GradientStop(Hex("#448CF8"), 1));
         return g;
     }
 
-    // ---- fond translucide de la barre latérale ----
-    public static Brush SidebarBackdrop => Solid(Dark ? "#B3100B1F" : "#40FFFFFF");
-
-    /// <summary>
-    /// Fond de la fenêtre : dégradé de base + 2 halos (bleu en haut à droite, magenta en bas
-    /// à gauche) rendus dans un VisualBrush pour être clippés par le CornerRadius de la fenêtre.
-    /// </summary>
-    public static VisualBrush Backdrop(double w = 1180, double h = 760)
+    /// <summary>Fond de fenêtre : dégradé bilinéaire des 4 coins relevés sur la vidéo.</summary>
+    public static ImageBrush Backdrop()
     {
-        var canvas = new Canvas { Width = w, Height = h };
+        var (tl, tr, bl, br) = Dark
+            ? ((0x0B, 0x00, 0x2C), (0x06, 0x1A, 0x42), (0x47, 0x00, 0x31), (0x18, 0x00, 0x2B))
+            : ((0xD1, 0xC0, 0xFD), (0x96, 0xBB, 0xFE), (0xF1, 0x85, 0xC4), (0xE3, 0xCF, 0xFA));
 
-        var baseFill = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 1) };
-        if (Dark)
-        {
-            baseFill.GradientStops.Add(new GradientStop(Hex("#1A1330"), 0));
-            baseFill.GradientStops.Add(new GradientStop(Hex("#241638"), 0.55));
-            baseFill.GradientStops.Add(new GradientStop(Hex("#3B1B3C"), 1));
-        }
-        else
-        {
-            baseFill.GradientStops.Add(new GradientStop(Hex("#E6DBFF"), 0));
-            baseFill.GradientStops.Add(new GradientStop(Hex("#F1E1F6"), 0.5));
-            baseFill.GradientStops.Add(new GradientStop(Hex("#FBE3EC"), 1));
-        }
-        canvas.Children.Add(new System.Windows.Shapes.Rectangle { Width = w, Height = h, Fill = baseFill });
-
-        // halo bleu/cyan en haut à droite
-        var blue = Dark ? Hex("#2C62E8") : Hex("#8FB7FF");
-        var haloBlue = new System.Windows.Shapes.Ellipse
-        {
-            Width = w * 0.75,
-            Height = h * 0.9,
-            Fill = Radial(blue, Dark ? (byte)0x55 : (byte)0x77),
-        };
-        Canvas.SetLeft(haloBlue, w * 0.45);
-        Canvas.SetTop(haloBlue, -h * 0.5);
-        canvas.Children.Add(haloBlue);
-
-        // halo magenta en bas à gauche
-        var pink = Dark ? Hex("#D3399A") : Hex("#FF7FC4");
-        var haloPink = new System.Windows.Shapes.Ellipse
-        {
-            Width = w * 0.8,
-            Height = h * 0.95,
-            Fill = Radial(pink, Dark ? (byte)0x55 : (byte)0x88),
-        };
-        Canvas.SetLeft(haloPink, -w * 0.3);
-        Canvas.SetTop(haloPink, h * 0.35);
-        canvas.Children.Add(haloPink);
-
-        return new VisualBrush(canvas)
-        {
-            Stretch = Stretch.UniformToFill,
-            ViewboxUnits = BrushMappingMode.Absolute,
-            Viewbox = new Rect(0, 0, w, h),
-        };
+        var bmp = new WriteableBitmap(2, 2, 96, 96, PixelFormats.Bgra32, null);
+        var px = new byte[16];
+        Write(px, 0, tl);
+        Write(px, 4, tr);
+        Write(px, 8, bl);
+        Write(px, 12, br);
+        bmp.WritePixels(new Int32Rect(0, 0, 2, 2), px, 8, 0);
+        bmp.Freeze();
+        return new ImageBrush(bmp) { Stretch = Stretch.Fill };
     }
 
-    private static RadialGradientBrush Radial(Color c, byte alpha)
+    private static void Write(byte[] px, int offset, (int r, int g, int b) c)
     {
-        var rb = new RadialGradientBrush { GradientOrigin = new Point(0.5, 0.5), Center = new Point(0.5, 0.5), RadiusX = 0.5, RadiusY = 0.5 };
-        rb.GradientStops.Add(new GradientStop(Color.FromArgb(alpha, c.R, c.G, c.B), 0));
-        rb.GradientStops.Add(new GradientStop(Color.FromArgb(0, c.R, c.G, c.B), 1));
-        return rb;
+        px[offset] = (byte)c.b;
+        px[offset + 1] = (byte)c.g;
+        px[offset + 2] = (byte)c.r;
+        px[offset + 3] = 255;
     }
 }

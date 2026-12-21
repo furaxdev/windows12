@@ -6,48 +6,35 @@ using FuraxSettings.Native;
 namespace FuraxSettings.Pages;
 
 /// <summary>
-/// Page « Apps » — active/désactive le démarrage automatique des apps déjà déposées par le
-/// builder (Cortana, Taskbar), si leurs modules expérimentaux étaient activés au build.
-/// Ne dépose ni ne compile rien elle-même : juste la clé Run. Les 2 lignes « Installed apps »
-/// et « Advanced app settings » sont là pour la ressemblance avec la vidéo (sans effet).
+/// Page « Apps » — même grille que la vidéo (titre + lignes 824×88 à y 401/497/593/689) :
+/// active/désactive le démarrage automatique des apps Furax (clé Run, vrai appel registre)
+/// et donne accès à la page About Furax.
 /// </summary>
 internal static class AppsPage
 {
-    public static UIElement Build()
+    public static void Build(Canvas c)
     {
-        var stack = new StackPanel { MaxWidth = 780 };
-        stack.Children.Add(Chrome.PageTitle("Apps"));
+        Chrome.Title(c, "Apps");
 
-        stack.Children.Add(ToggleRow(
-            "E8BD",
-            "Furax Cortana",
-            "Assistant local (100% offline), actions soumises à confirmation.",
-            "Windows12Cortana",
-            @"C:\Windows12\cortana\Cortana.exe"));
+        Chrome.Row(c, 401, "row_themes.png", "Furax Cortana",
+            "Assistant local (100% offline), actions soumises à confirmation",
+            right: Toggle("Windows12Cortana", @"C:\Windows12\cortana\Cortana.exe"));
 
-        stack.Children.Add(ToggleRow(
-            "E71D",
-            "Barre des tâches flottante",
-            "Remplace visuellement la barre des tâches par 3 pilules flottantes.",
-            "Windows12Taskbar",
-            @"C:\Windows12\taskbar\Taskbar.exe"));
+        Chrome.Row(c, 497, "row_background.png", "Barre des tâches flottante",
+            "Remplace visuellement la barre des tâches par 3 pilules flottantes",
+            right: Toggle("Windows12Taskbar", @"C:\Windows12\taskbar\Taskbar.exe"));
 
-        stack.Children.Add(Chrome.Row("E71D", "Installed apps", "Uninstall, defaults, optional features"));
-        stack.Children.Add(Chrome.Row("E713", "Advanced app settings", "Archive apps, app permissions, aliases"));
-
-        return stack;
+        Chrome.Row(c, 593, "row_colors.png", "Installed apps", "Uninstall, defaults, optional features");
+        Chrome.Row(c, 689, "row_lockscreen.png", "About Furax", "Ce panneau n'est pas le vrai Windows Settings",
+            () => Program.Navigate("about"));
     }
 
-    private static FrameworkElement ToggleRow(string icon, string title, string subtitle, string runValueName, string exePath)
+    private static CheckBox Toggle(string runValueName, string exePath)
     {
-        var toggle = new CheckBox
-        {
-            VerticalAlignment = VerticalAlignment.Center,
-            IsChecked = SafeIsEnabled(runValueName),
-        };
+        var toggle = new CheckBox { VerticalAlignment = VerticalAlignment.Center, IsChecked = SafeIsEnabled(runValueName) };
         toggle.Checked += (_, _) => SafeSet(runValueName, exePath, true);
         toggle.Unchecked += (_, _) => SafeSet(runValueName, exePath, false);
-        return Chrome.Row(icon, title, subtitle, null, false, toggle);
+        return toggle;
     }
 
     private static bool SafeIsEnabled(string runValueName)
