@@ -7,129 +7,127 @@ using FuraxSettings.Pages;
 namespace FuraxSettings;
 
 /// <summary>
-/// "Furax Settings" — notre propre panneau de réglages, visuellement restylé façon vidéo
-/// concept (fond vagues, cartes translucides, dégradés), à la place de restyler le VRAI
-/// SystemSettings.exe (composant signé Microsoft, refusé pour les mêmes raisons que
-/// setup.exe/oobe.exe : non testable ici, risque de casser l'accès aux vrais réglages
-/// réseau/comptes/mises à jour sur une vraie machine). Le vrai Win+I reste totalement
-/// intact et accessible à côté — cette app ne l'intercepte ni ne le remplace.
+/// « Settings » — panneau de réglages maison pour Windows 12 Beta, refait le 21/12/2026 pour
+/// coller à la fenêtre Paramètres de la vidéo concept (« Windows 12.1 », frames 444 s / 456 s) :
+/// barre de titre sans bord avec onglet central en dégradé, barre latérale (profil, recherche,
+/// 11 catégories), cartes translucides, thèmes clair/sombre.
 ///
-/// Demande explicite de FuraxDev (12/12/2026) : "faut faire les settings (Win+I)
-/// personnalisé" -> "je parle de Paramètres Windows je veux le restyler" -> accepté sous
-/// cette forme (app séparée), refusé sous la forme "on modifie le SETTINGS.EXE".
+/// Ce n'est TOUJOURS PAS le vrai panneau Windows Settings : c'est une app séparée, le vrai
+/// Win+I reste intact (voir AboutPage). Les contrôles de personnalisation (thème, accent,
+/// fond d'écran, police) restent les vrais appels Win32/registre de NativeMethods.
 /// </summary>
 public static class Program
 {
+    internal static string CurrentPage = "system";
+    internal static string CurrentWallpaper = "wallpaper-0-primary.jpg";
+    internal static Window? MainWindow;
+
     [STAThread]
     public static void Main()
     {
         var app = new Application();
-        app.DispatcherUnhandledException += (_, e) =>
-        {
-            e.Handled = true;
-        };
+        app.DispatcherUnhandledException += (_, e) => e.Handled = true;
 
+        Theme.Dark = true; // la vidéo ouvre Paramètres en thème sombre (frame 444 s)
         var window = BuildWindow();
+        MainWindow = window;
         app.Run(window);
+    }
+
+    internal static void Navigate(string key)
+    {
+        CurrentPage = key;
+        Rebuild();
+    }
+
+    internal static void Rebuild()
+    {
+        if (MainWindow is not null)
+        {
+            MainWindow.Content = BuildRoot(MainWindow);
+        }
     }
 
     private static Window BuildWindow()
     {
-        var background = WallpaperAssets.LoadBrush("wallpaper-0-primary.jpg");
-
-        var root = new Grid();
-        root.Background = (Brush?)background ?? new SolidColorBrush(Color.FromRgb(0x14, 0x10, 0x24));
-        // Voile sombre semi-transparent par-dessus le fond, pour garder le texte lisible
-        // quel que soit le fond choisi (contrairement à l'OOBE qui n'affiche qu'une carte
-        // centrale, ici la fenêtre est pleine largeur avec une nav latérale).
-        root.Children.Add(new Border { Background = new SolidColorBrush(Color.FromArgb(0x88, 0x00, 0x00, 0x00)) });
-
-        var layout = new Grid();
-        layout.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(260) });
-        layout.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        root.Children.Add(layout);
-
-        var nav = BuildNav(out var navList);
-        Grid.SetColumn(nav, 0);
-        layout.Children.Add(nav);
-
-        var contentHost = new ContentControl { Margin = new Thickness(40) };
-        Grid.SetColumn(contentHost, 1);
-        layout.Children.Add(contentHost);
-
-        void ShowPage(string key)
-        {
-            contentHost.Content = key switch
-            {
-                "personalize" => PersonalizePage.Build(),
-                "apps" => AppsPage.Build(),
-                "about" => AboutPage.Build(),
-                _ => PersonalizePage.Build(),
-            };
-        }
-
-        navList.SelectionChanged += (_, _) =>
-        {
-            if (navList.SelectedItem is ListBoxItem item && item.Tag is string key)
-                ShowPage(key);
-        };
-        navList.SelectedIndex = 0;
-        ShowPage("personalize");
-
         return new Window
         {
-            Content = root,
-            Title = "Paramètres — Windows 12 Beta",
-            Width = 1100,
-            Height = 720,
-            WindowStartupLocation = WindowStartupLocation.CenterScreen,
-            Background = Brushes.Black,
-        };
-    }
-
-    private static Border BuildNav(out ListBox navList)
-    {
-        var panel = new StackPanel { Margin = new Thickness(24, 32, 16, 0) };
-
-        var title = new TextBlock
-        {
-            Text = "Paramètres",
-            FontSize = 26,
-            FontWeight = FontWeights.SemiBold,
-            Foreground = Brushes.White,
-            Margin = new Thickness(4, 0, 0, 24),
-        };
-        panel.Children.Add(title);
-
-        navList = new ListBox { Background = Brushes.Transparent, BorderThickness = new Thickness(0) };
-        AddNavItem(navList, "🎨  Personnalisation", "personalize");
-        AddNavItem(navList, "🧩  Applications Furax", "apps");
-        AddNavItem(navList, "ℹ️  À propos", "about");
-        panel.Children.Add(navList);
-
-        return new Border
-        {
-            Background = new SolidColorBrush(Color.FromArgb(0x40, 0x00, 0x00, 0x00)),
-            Child = panel,
-        };
-    }
-
-    private static void AddNavItem(ListBox list, string text, string tag)
-    {
-        var item = new ListBoxItem
-        {
-            Content = text,
-            Tag = tag,
-            Padding = new Thickness(14, 12, 14, 12),
-            Margin = new Thickness(0, 0, 0, 6),
-            FontSize = 15,
-            Foreground = Brushes.White,
+            WindowStyle = WindowStyle.None,
+            AllowsTransparency = true,
             Background = Brushes.Transparent,
+            ResizeMode = ResizeMode.NoResize,
+            Width = 1180,
+            Height = 760,
+            WindowStartupLocation = WindowStartupLocation.CenterScreen,
+            Title = "Settings",
         };
-        list.Items.Add(item);
     }
+
+    internal static FrameworkElement BuildRoot(Window w)
+    {
+        var root = new Border
+        {
+            CornerRadius = new CornerRadius(16),
+            BorderThickness = new Thickness(1),
+            BorderBrush = Theme.Solid(Theme.Dark ? "#33FFFFFF" : "#66FFFFFF"),
+            Background = Theme.Backdrop(1180, 760),
+            ClipToBounds = true,
+        };
+
+        var grid = new Grid();
+        grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(48) });
+        grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+
+        var top = Chrome.TopBar(w);
+        Grid.SetRow(top, 0);
+        grid.Children.Add(top);
+
+        var body = new Grid();
+        body.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(248) });
+        body.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+
+        var sidebar = new Border
+        {
+            Background = Theme.SidebarBackdrop,
+            CornerRadius = new CornerRadius(0, 0, 16, 0),
+            Child = new ScrollViewer
+            {
+                VerticalScrollBarVisibility = ScrollBarVisibility.Hidden,
+                HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+                Content = Chrome.Sidebar(),
+            },
+        };
+        Grid.SetColumn(sidebar, 0);
+        body.Children.Add(sidebar);
+
+        var page = new ScrollViewer
+        {
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+            Padding = new Thickness(34, 2, 28, 20),
+            Content = BuildPage(),
+        };
+        Grid.SetColumn(page, 1);
+        body.Children.Add(page);
+
+        Grid.SetRow(body, 1);
+        grid.Children.Add(body);
+
+        root.Child = grid;
+        return root;
+    }
+
+    private static UIElement BuildPage() => CurrentPage switch
+    {
+        "personalization" => PersonalizePage.Build(),
+        "apps" => AppsPage.Build(),
+        "about" => AboutPage.Build(),
+        "system" => SystemPage.Build(),
+        _ => MorePages.Build(CurrentPage),
+    };
 }
 
+/// <summary>Fonds d'écran embarqués dans l'app (ressources du .csproj) → ImageBrush.</summary>
 internal static class WallpaperAssets
 {
     public static readonly string[] LogicalNames =
@@ -138,6 +136,7 @@ internal static class WallpaperAssets
         "wallpaper-1-blue-magenta.jpg",
         "wallpaper-2-teal-violet.jpg",
         "wallpaper-3-indigo-rose.jpg",
+        "wallpaper-4-lavender-rose.jpg",
     };
 
     public static ImageBrush? LoadBrush(string logicalName)
@@ -160,45 +159,9 @@ internal static class WallpaperAssets
             return null;
         }
     }
-}
 
-internal static class SettingsChrome
-{
-    public static Border Card(double width = 640)
+    public static Brush Thumb(string logicalName)
     {
-        return new Border
-        {
-            Width = width,
-            Background = new SolidColorBrush(Color.FromArgb(0x33, 0xFF, 0xFF, 0xFF)),
-            BorderBrush = new SolidColorBrush(Color.FromArgb(0x55, 0xFF, 0xFF, 0xFF)),
-            BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(18),
-            Padding = new Thickness(32),
-            Margin = new Thickness(0, 0, 0, 20),
-            Effect = new System.Windows.Media.Effects.DropShadowEffect
-            {
-                Color = Colors.Black,
-                Opacity = 0.3,
-                BlurRadius = 30,
-                ShadowDepth = 0,
-            },
-        };
+        return LoadBrush(logicalName) ?? (Brush)Theme.Solid("#3A3550");
     }
-
-    public static TextBlock SectionTitle(string text) => new()
-    {
-        Text = text,
-        FontSize = 28,
-        FontWeight = FontWeights.SemiBold,
-        Foreground = Brushes.White,
-        Margin = new Thickness(0, 0, 0, 20),
-    };
-
-    public static TextBlock Label(string text) => new()
-    {
-        Text = text,
-        Foreground = Brushes.White,
-        FontWeight = FontWeights.SemiBold,
-        Margin = new Thickness(0, 0, 0, 8),
-    };
 }
