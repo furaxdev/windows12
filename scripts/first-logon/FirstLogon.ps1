@@ -215,3 +215,57 @@ try {
 } catch {
     # Non-fatal : l'animation de boot est un bonus, jamais bloquant pour la session.
 }
+
+try {
+    # Backlog docs/FEATURES.md #3 : "Mode batterie longue durée pré-configuré". Duplique
+    # le plan "Equilibre" existant (GUID standard Microsoft, présent sur tout Windows),
+    # le renomme, et resserre quelques réglages réels (écran/veille plus agressifs,
+    # pas de nouvelle valeur inventée — uniquement des sous-réglages powercfg documentés).
+    # N'affecte PAS les autres plans existants ; active seulement le nouveau.
+    $balancedGuid = "381b4222-f694-41f0-9685-ff5bb260df2e"
+    $newSchemeOutput = powercfg /duplicatescheme $balancedGuid
+    if ($LASTEXITCODE -eq 0 -and $newSchemeOutput -match '([0-9a-fA-F-]{36})') {
+        $newGuid = $matches[1]
+        powercfg /changename $newGuid "Windows 12 - Autonomie" "Reduit la luminosite et la veille pour prolonger l'autonomie batterie."
+        # Luminosite sur batterie : 40%. Mise en veille ecran sur batterie : 3 min.
+        powercfg /setdcvalueindex $newGuid SUB_VIDEO VIDEOIDLE 180
+        powercfg /setdcvalueindex $newGuid SUB_VIDEO ADJBRIGHTNESSDC 40
+        powercfg /setdcvalueindex $newGuid SUB_SLEEP STANDBYIDLE 600
+        powercfg /setactive $newGuid
+    }
+} catch {
+    # Non-fatal : si powercfg echoue (droits, plan absent sur cette edition), le plan
+    # d'alimentation actif de Windows reste inchange.
+}
+
+try {
+    # Backlog docs/FEATURES.md #12 : "Pare-feu avec profil 'strict' par defaut". Politique
+    # par defaut de Windows Defender Firewall (bloque tout trafic entrant non explicitement
+    # autorise par une regle existante, autorise tout trafic sortant) — mecanisme natif
+    # documente, aucune regle individuelle supprimee.
+    netsh advfirewall set allprofiles firewallpolicy blockinbound,allowoutbound | Out-Null
+    netsh advfirewall set allprofiles state on | Out-Null
+} catch {
+    # Non-fatal : si netsh echoue (droits insuffisants), la politique de pare-feu par
+    # defaut de Windows reste inchangee.
+}
+
+try {
+    # Backlog docs/FEATURES.md #9 : "Mode 'faible RAM' desactivant les effets de
+    # transparence/animations automatiquement si <4 Go detectes". Verifie la RAM physique
+    # totale reelle de la machine (pas supposee) via CIM, desactive la transparence
+    # (HKCU\...\Personalize\EnableTransparency) et les animations de fenetre
+    # (SystemParametersInfo via la cle UserPreferencesMask n'est pas fiable en pur
+    # registre ici ; on utilise la cle "Visual Effects" documentee -
+    # HKCU\Control Panel\Desktop\UserPreferencesMask reste risquee a ecrire a la main,
+    # donc on se limite a la transparence, mecanisme simple et sans effet de bord).
+    $totalRamBytes = (Get-CimInstance -ClassName Win32_ComputerSystem).TotalPhysicalMemory
+    $totalRamGb = [math]::Round($totalRamBytes / 1GB, 1)
+    if ($totalRamBytes -gt 0 -and $totalRamBytes -lt 4GB) {
+        New-Item -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" -Force -ErrorAction SilentlyContinue | Out-Null
+        Set-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" -Name "EnableTransparency" -Value 0 -Type DWord
+    }
+} catch {
+    # Non-fatal : si la detection RAM ou l'ecriture registre echoue, les effets visuels
+    # par defaut de Windows restent actifs (comportement standard, jamais degrade par erreur).
+}
