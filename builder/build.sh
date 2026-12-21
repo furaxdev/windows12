@@ -263,6 +263,11 @@ if grep -q '^\s*boot_animation_experimental:\s*true' "$PROFILE_FILE"; then
 else
   FEATURE_BOOT_ANIMATION_EXPERIMENTAL=0
 fi
+if grep -q '^\s*assistant_shortcut_experimental:\s*true' "$PROFILE_FILE"; then
+  FEATURE_ASSISTANT_SHORTCUT_EXPERIMENTAL=1
+else
+  FEATURE_ASSISTANT_SHORTCUT_EXPERIMENTAL=0
+fi
 log_info "Feature trivial_marker (profil $PROFILE) : $FEATURE_TRIVIAL_MARKER"
 log_info "Feature wallpaper (profil $PROFILE) : $FEATURE_WALLPAPER"
 log_info "Feature installer_background (profil $PROFILE) : $FEATURE_INSTALLER_BACKGROUND"
@@ -292,6 +297,7 @@ log_info "Feature local_share_experimental (profil $PROFILE) : $FEATURE_LOCAL_SH
 log_info "Feature custom_cursor_experimental (profil $PROFILE) : $FEATURE_CUSTOM_CURSOR_EXPERIMENTAL (EXPERIMENTAL — curseur flèche reconstruit pixel par pixel depuis Windows_12.1.mp4, mécanisme natif Control Panel\\Cursors, seul le rôle Arrow est remplacé, opt-in uniquement)"
 log_info "Feature boot_spinner_experimental (profil $PROFILE) : $FEATURE_BOOT_SPINNER_EXPERIMENTAL (EXPERIMENTAL — redessine les 241 glyphes de l'animation de boot (police Segoe Boot Semilight, patchée au build sur le WIM de l'utilisateur, jamais un fichier Microsoft committé), rendu réel au boot UNCONFIRMED, opt-in uniquement)"
 log_info "Feature boot_animation_experimental (profil $PROFILE) : $FEATURE_BOOT_ANIMATION_EXPERIMENTAL (EXPERIMENTAL — animation de boot Windows 12 (logo + spinner de la vidéo), convertie en 430 frames BMP (176×564, 60 i/s, 7,2 s) et posée avec HackBGRT animé (MIT), installation au 1er login, rendu réel au boot UNCONFIRMED, opt-in uniquement)"
+log_info "Feature assistant_shortcut_experimental (profil $PROFILE) : $FEATURE_ASSISTANT_SHORTCUT_EXPERIMENTAL (EXPERIMENTAL — raccourci bureau + clé HKCU\\Software\\Windows12\\AssistantPath configurable (pointe vers Cortana locale par défaut), opt-in uniquement)"
 log_info "Feature boot_spinner_experimental (profil $PROFILE) : $FEATURE_BOOT_SPINNER_EXPERIMENTAL (EXPERIMENTAL — redessine les 241 glyphes de l'animation de boot (police Segoe Boot Semilight, patchée au build sur le WIM de l'utilisateur, jamais un fichier Microsoft committé), rendu réel au boot UNCONFIRMED, opt-in uniquement)"
 
 # --- Pipeline ---
@@ -506,6 +512,13 @@ customize_one_image() {
   else
     log_step "48u-boot-animation-experimental : SKIPPED (EXPERIMENTAL, désactivé par défaut/par le profil $PROFILE)"
     report_step "48u-boot-animation-experimental" "SKIPPED" "expérimental, désactivé par défaut"
+  fi
+
+  if [[ "$FEATURE_ASSISTANT_SHORTCUT_EXPERIMENTAL" -eq 1 ]]; then
+    module_48v_assistant_shortcut_experimental
+  else
+    log_step "48v-assistant-shortcut-experimental : SKIPPED (EXPERIMENTAL, désactivé par défaut/par le profil $PROFILE)"
+    report_step "48v-assistant-shortcut-experimental" "SKIPPED" "expérimental, désactivé par défaut"
   fi
 
   module_50_unmount

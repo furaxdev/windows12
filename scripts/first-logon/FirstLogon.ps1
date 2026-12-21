@@ -269,3 +269,53 @@ try {
     # Non-fatal : si la detection RAM ou l'ecriture registre echoue, les effets visuels
     # par defaut de Windows restent actifs (comportement standard, jamais degrade par erreur).
 }
+
+try {
+    # Backlog docs/FEATURES.md #2 : "Desactivation par defaut des apps preinstallees
+    # inutiles (bloatware Xbox/Office promo/etc.)". Fait sur la VRAIE machine cible (pas
+    # un hack de fichiers hors ligne cote Linux, qui risquerait de corrompre le magasin de
+    # composants Windows) : Remove-AppxPackage pour le profil courant +
+    # Remove-AppxProvisionedPackage -Online pour que les futurs nouveaux comptes ne les
+    # aient pas non plus. Chaque paquet est retire independamment (une absence sur cette
+    # edition n'empeche pas les autres) ; ne touche a AUCUN composant systeme (Store,
+    # Camera, Photos, Calculator... volontairement absents de cette liste).
+    $bloatwarePatterns = @(
+        "Microsoft.XboxApp",
+        "Microsoft.GamingApp",
+        "Microsoft.Xbox.TCUI",
+        "Microsoft.XboxGameOverlay",
+        "Microsoft.XboxGamingOverlay",
+        "Microsoft.XboxIdentityProvider",
+        "Microsoft.XboxSpeechToTextOverlay",
+        "Microsoft.MicrosoftSolitaireCollection",
+        "Microsoft.MicrosoftOfficeHub",
+        "Microsoft.BingNews",
+        "Microsoft.BingWeather",
+        "Microsoft.BingFinance",
+        "Microsoft.ZuneMusic",
+        "Microsoft.ZuneVideo",
+        "Microsoft.GetHelp",
+        "Microsoft.Getstarted",
+        "Microsoft.MixedReality.Portal",
+        "Microsoft.People",
+        "Microsoft.YourPhone"
+    )
+    foreach ($pattern in $bloatwarePatterns) {
+        try {
+            Get-AppxPackage -Name $pattern -ErrorAction SilentlyContinue | Remove-AppxPackage -ErrorAction SilentlyContinue
+        } catch {
+            # Non-fatal : ce paquet precis n'a pas pu etre retire pour l'utilisateur courant.
+        }
+        try {
+            Get-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue |
+                Where-Object { $_.DisplayName -eq $pattern } |
+                Remove-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue | Out-Null
+        } catch {
+            # Non-fatal : ce paquet precis n'a pas pu etre deprovisionne pour les futurs comptes.
+        }
+    }
+} catch {
+    # Non-fatal : si Get-AppxPackage/Remove-AppxProvisionedPackage echouent globalement
+    # (edition sans ces cmdlets, droits insuffisants), les apps preinstallees restent
+    # celles de Windows stock.
+}
