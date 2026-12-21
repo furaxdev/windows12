@@ -2,7 +2,7 @@
 # 48u-boot-animation-experimental.sh — animation de boot « Windows 12 » (logo + spinner).
 #
 # Demande explicite FuraxDev (21/12/2026) : « Je veux exactement cette animation »
-# → les frames extraites de la vidéo concept (video/frames/boot, 144 frames, 20 i/s, 7,2 s)
+# → les frames extraites de la vidéo concept (video/frames/boot, 430 frames, 60 i/s, 7,2 s)
 # sont converties en BMP et posées, avec HackBGRT animé (fork MIT), dans
 # C:\Windows12\boot-animation\ ; FirstLogon.ps1 lance son installation au 1er login.
 #
@@ -28,7 +28,7 @@ module_48u_boot_animation_experimental() {
   local src_dir="$PROJECT_ROOT/assets/boot-animation/hackbgrt"
 
   if [[ "${DRY_RUN:-0}" -eq 1 ]]; then
-    log_info "(dry-run) copierait $src_dir -> $dest et générerait $dest/animation/frame_*.bmp (144 frames depuis video/frames/boot)"
+    log_info "(dry-run) copierait $src_dir -> $dest et générerait $dest/animation/frame_*.bmp (430 frames depuis video/frames/boot)"
     report_step "48u-boot-animation-experimental" "DRY-RUN"
     return 0
   fi
@@ -80,7 +80,7 @@ module_48u_boot_animation_experimental() {
     return 0
   fi
 
-  log_info "$nframes frames converties -> $dest/animation (144 attendues, 20 i/s = 7,2 s)"
+  log_info "$nframes frames converties -> $dest/animation (430 attendues, 60 i/s = 7,2 s)"
   report_step "48u-boot-animation-experimental" "OK" \
     "$nframes frames + HackBGRT animé déposés dans Windows12/boot-animation — installation au 1er login (FirstLogon.ps1), rendu réel au boot UNCONFIRMED"
   return 0

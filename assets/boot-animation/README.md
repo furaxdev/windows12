@@ -13,7 +13,7 @@ Ce dossier contient **uniquement des composants tiers** (pas de fichier Microsof
 
 Les **frames** (`animation/frame_XXX.bmp`) ne sont **pas** committées en BMP : elles sont converties à
 chaque build par `builder/tools/gen_boot_animation_frames.py` depuis `video/frames/boot/`
-(144 PNG, 176×564, 20 i/s, 7,2 s — extraction exacte de la vidéo concept, voir
+(430 PNG, 176×564, 60 i/s, 7,2 s — extraction exacte de la vidéo concept, voir
 `video/frames/CREDITS.md`) et copiées dans `C:\Windows12\boot-animation\animation\` par
 `builder/modules/48u-boot-animation-experimental.sh`.
 
@@ -25,7 +25,7 @@ chaque build par `builder/tools/gen_boot_animation_frames.py` depuis `video/fram
    (`bcdedit`) → au prochain démarrage : `\EFI\HackBGRT\loader.efi` s'exécute avant
    `bootmgfw.efi`.
 3. Le loader lit `config.txt` + `animation/frame_*.bmp`, affiche les frames centrées (GOP Blt,
-   `animation_fps=20`, `animation_max_ms=8000`), remplace l'image de la **BGRT** (table ACPI) puis
+   `animation_fps=60`, `animation_max_ms=7167`, `animation_max_preload_mb=256`), remplace l'image de la **BGRT** (table ACPI) puis
    chaîne vers le vrai `bootmgfw.efi`.
 
 ⚠️ **Honnêteté** : le rendu réel au boot est `UNCONFIRMED` (pas de boot Windows dans cet
