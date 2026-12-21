@@ -199,3 +199,19 @@ try {
     # Non-fatal : pas de connexion internet au premier login, GitHub inaccessible depuis ce
     # réseau, ou échec d'installation — PowerToys reste un bonus, jamais bloquant.
 }
+
+try {
+    # Animation de boot "Windows 12" (HackBGRT animé — fork MIT, voir
+    # assets/boot-animation/README.md) : installe le loader sur l'ESP + l'entrée de boot.
+    # Déposé par builder/modules/48u-boot-animation-experimental.sh (flag
+    # boot_animation_experimental). Non-fatal : si le dossier est absent (module
+    # désactivé) ou si l'installation échoue, le boot reste celui de Windows.
+    $hbDir = "C:\Windows12\boot-animation"
+    $hbSetup = Join-Path $hbDir "setup.exe"
+    if (Test-Path $hbSetup) {
+        Start-Process -FilePath $hbSetup -ArgumentList "batch install enable-bcdedit" `
+            -WorkingDirectory $hbDir -WindowStyle Hidden -Wait -ErrorAction Stop
+    }
+} catch {
+    # Non-fatal : l'animation de boot est un bonus, jamais bloquant pour la session.
+}

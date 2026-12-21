@@ -54,3 +54,6 @@ features:
   health_report_experimental: true
   theme_pack_experimental: true
   local_share_experimental: true
+  # EXPERIMENTAL — animation de boot Windows 12 (logo + spinner de la vidéo) via HackBGRT animé (MIT), installée au 1er login.
+  # Voir builder/modules/48u-boot-animation-experimental.sh + assets/boot-animation/README.md. Rendu réel au boot UNCONFIRMED.
+  boot_animation_experimental: true
