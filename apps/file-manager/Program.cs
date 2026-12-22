@@ -32,9 +32,22 @@ public sealed class MainWindow : Window
     public MainWindow()
     {
         Title = "File explorer";
-        Width = 1180; Height = 760;
-        MinWidth = 820; MinHeight = 520;
-        WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        // Dimensions relevées sur la vidéo (frame 06:44) : fenêtre de 1196×790 px dans un cadre
+        // 1920×1080, centrée horizontalement (origine x≈362), haut à y≈124. On reproduit ça
+        // exactement pour permettre un calque pixel-à-pixel avec la vidéo sur un écran 1920×1080.
+        Width = 1196; Height = 790;
+        MinWidth = 860; MinHeight = 560;
+        WindowStartupLocation = WindowStartupLocation.Manual;
+        Loaded += (_, _) =>
+        {
+            double sw = SystemParameters.PrimaryScreenWidth, sh = SystemParameters.PrimaryScreenHeight;
+            if (System.Math.Abs(sw - 1920) < 2 && System.Math.Abs(sh - 1080) < 2)
+            {
+                Left = (sw - Width) / 2;   // centrage horizontal → x≈362 comme la vidéo
+                Top = 124;                 // haut exact de la vidéo
+            }
+            else { Left = System.Math.Max(0, (sw - Width) / 2); Top = System.Math.Max(0, (sh - Height) / 2); }
+        };
         WindowStyle = WindowStyle.None;
         Background = Brushes.Transparent; // laisse l'acrylic DWM transparaître
         Foreground = Theme.Text;
@@ -43,7 +56,7 @@ public sealed class MainWindow : Window
 
         var chrome = new WindowChrome
         {
-            CaptionHeight = 48,
+            CaptionHeight = 84,
             CornerRadius = new CornerRadius(0),
             GlassFrameThickness = new Thickness(-1), // "sheet of glass" → l'acrylic DWM remplit
             ResizeBorderThickness = new Thickness(6),
@@ -61,8 +74,8 @@ public sealed class MainWindow : Window
     {
         // Teinte violette translucide par-dessus l'acrylic (le wallpaper transparaît dessous).
         var root = new Grid { Background = Tint() };
-        root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(48) });   // titlebar
-        root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(56) });   // toolbar
+        root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(84) });   // titlebar (centre y≈43, cf. vidéo)
+        root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(54) });   // toolbar (centre y≈111, cf. vidéo)
         root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) }); // body
 
         var tb = BuildTitleBar(); Grid.SetRow(tb, 0); root.Children.Add(tb);
@@ -136,7 +149,8 @@ public sealed class MainWindow : Window
     // ------------------------------------------------------------------ Toolbar
     private UIElement BuildToolbar()
     {
-        var bar = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(230 + 24, 0, 0, 0) };
+        // Aligné sur le bord gauche de la carte principale (20 body + 250 sidebar + 18 gap).
+        var bar = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(288, 0, 0, 0) };
         bar.Children.Add(ToolButton(Glyph.NewFolder, "New folder", withChevron: true));
         bar.Children.Add(Sep());
         bar.Children.Add(ToolIcon(Glyph.Cut, "Couper"));
@@ -157,9 +171,9 @@ public sealed class MainWindow : Window
     // ------------------------------------------------------------------ Body
     private UIElement BuildBody()
     {
-        var grid = new Grid { Margin = new Thickness(14, 10, 14, 14) };
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(216) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(14) });
+        var grid = new Grid { Margin = new Thickness(20, 8, 16, 16) };
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(250) }); // sidebar (cf. vidéo ~266)
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(18) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
         var side = BuildSidebar(); Grid.SetColumn(side, 0); grid.Children.Add(side);
@@ -187,9 +201,10 @@ public sealed class MainWindow : Window
         // Carte tags
         var tags = new StackPanel();
         tags.Children.Add(NavHeader(Glyphs.Tag(), "Tags"));
-        AddTag(tags, "#F87171", "Red"); AddTag(tags, "#5B9CFF", "Blue"); AddTag(tags, "#FACC15", "Yellow");
-        AddTag(tags, "#34D399", "Green"); AddTag(tags, "#FB923C", "Orange"); AddTag(tags, "#A78BFA", "Purple");
-        AddTag(tags, "#F9A8D4", "Pink");
+        // Pastilles échantillonnées pixel par pixel sur la vidéo (frame 06:44).
+        AddTag(tags, "#D2222B", "Red"); AddTag(tags, "#0F78C8", "Blue"); AddTag(tags, "#F1DF3B", "Yellow");
+        AddTag(tags, "#37B88E", "Green"); AddTag(tags, "#DE7E40", "Orange"); AddTag(tags, "#7A33A0", "Purple");
+        AddTag(tags, "#E8469A", "Pink");
         var tagCard = Card(tags, new Thickness(8)); tagCard.Margin = new Thickness(0, 12, 0, 0);
         Grid.SetRow(tagCard, 1); stack.Children.Add(tagCard);
 
@@ -215,15 +230,12 @@ public sealed class MainWindow : Window
         }
         catch { sub = "14.6 GB free of 500 GB"; }
 
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(6, 14, 6, 2) };
+        _ = frac; // la vidéo n'affiche PAS de barre de capacité, seulement icône + 2 lignes de texte
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(10, 16, 6, 6) };
         row.Children.Add(Glyphs.Drive());
-        var col = new StackPanel { Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+        var col = new StackPanel { Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
         col.Children.Add(Lbl(label, 12.5, Theme.Text));
-        var bar = new Grid { Width = 140, Height = 4, Margin = new Thickness(0, 5, 0, 4) };
-        bar.Children.Add(new Border { CornerRadius = new CornerRadius(2), Background = Theme.CardBorder });
-        bar.Children.Add(new Border { CornerRadius = new CornerRadius(2), Background = Theme.Turq, HorizontalAlignment = HorizontalAlignment.Left, Width = 140 * Math.Clamp(frac, 0.02, 1) });
-        col.Children.Add(bar);
-        col.Children.Add(Lbl(sub, 10.5, Theme.TextMuted));
+        col.Children.Add(Lbl(sub, 11, Theme.TextMuted, new Thickness(0, 3, 0, 0)));
         row.Children.Add(col);
         return row;
     }

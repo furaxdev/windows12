@@ -51,12 +51,17 @@ internal static class Theme
         return g;
     }
 
-    /// <summary>Dégradé de l'onglet actif (violet/magenta → bleu nuit, relevé sur la vidéo).</summary>
+    /// <summary>
+    /// Dégradé de l'onglet actif — échantillonné pixel par pixel sur la vidéo (frame 06:44) :
+    /// magenta/pourpre à gauche (#58024A) vers bleu profond à droite (#133377), légèrement
+    /// relevé en luminosité car la pastille réelle est opaque (le relevé inclut un voile).
+    /// </summary>
     public static Brush ActiveTab()
     {
         var g = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 0) };
-        g.GradientStops.Add(new GradientStop(Hex("#7E4C9E"), 0));
-        g.GradientStops.Add(new GradientStop(Hex("#3A3C8C"), 1));
+        g.GradientStops.Add(new GradientStop(Hex("#6B0D5B"), 0));
+        g.GradientStops.Add(new GradientStop(Hex("#4A1A66"), 0.45));
+        g.GradientStops.Add(new GradientStop(Hex("#173A82"), 1));
         return g;
     }
 }
