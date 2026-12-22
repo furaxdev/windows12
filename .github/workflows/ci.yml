@@ -128,6 +128,41 @@ jobs:
           }
           if ($failed) { throw "Au moins une app a planté au lancement." }
 
+      - name: Capture d'écran du File explorer Windows 12 (rendu réel sur Windows)
+        shell: pwsh
+        run: |
+          # Lance notre File explorer et capture l'écran du runner Windows pour voir le
+          # rendu réel (acrylic + vraies icônes shell chargées au runtime). Permet de
+          # vérifier le visuel sans allumer de machine. Non bloquant si la capture échoue.
+          try {
+            Add-Type -AssemblyName System.Windows.Forms
+            Add-Type -AssemblyName System.Drawing
+            $exe = Get-ChildItem -Path apps/file-manager -Recurse -Filter Windows12Files.exe |
+              Where-Object { $_.FullName -match '\\publish\\' } | Select-Object -First 1
+            if (-not $exe) { throw "Windows12Files.exe introuvable" }
+            $proc = Start-Process -FilePath $exe.FullName -PassThru
+            Start-Sleep -Seconds 8
+            $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
+            $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            $gfx = [System.Drawing.Graphics]::FromImage($bmp)
+            $gfx.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            New-Item -ItemType Directory -Force -Path screenshots | Out-Null
+            $bmp.Save((Join-Path (Get-Location) "screenshots/file-explorer.png"))
+            $gfx.Dispose(); $bmp.Dispose()
+            Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
+            Write-Host "OK : capture enregistrée dans screenshots/file-explorer.png"
+          } catch {
+            Write-Host "::warning::Capture d'écran impossible sur ce runner : $($_.Exception.Message)"
+          }
+
+      - name: Upload de la capture du File explorer
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: file-explorer-screenshot
+          path: screenshots/file-explorer.png
+          if-no-files-found: warn
+
       - name: Vérifie les clés de registre ajoutées cette session (écriture + relecture réelles, HKCU du runner)
         shell: pwsh
         run: |

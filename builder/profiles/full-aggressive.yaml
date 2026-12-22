@@ -57,3 +57,9 @@ features:
   # EXPERIMENTAL — animation de boot Windows 12 (logo + spinner de la vidéo) via HackBGRT animé (MIT), installée au 1er login.
   # Voir builder/modules/48u-boot-animation-experimental.sh + assets/boot-animation/README.md. Rendu réel au boot UNCONFIRMED.
   boot_animation_experimental: true
+
+  # EXPERIMENTAL — File explorer Windows 12 maison (fidèle à la vidéo : acrylic DWM + vraies icônes
+  # shell Windows 11 chargées AU RUNTIME depuis la machine, aucun fichier Microsoft embarqué).
+  # App séparée (C:\Windows12\file-manager\) — JAMAIS un remplacement de explorer.exe. Opt-in.
+  # Voir apps/file-manager/ + builder/modules/48y-file-manager-experimental.sh. Rendu réel UNCONFIRMED.
+  file_manager_experimental: true
