@@ -338,3 +338,29 @@ try {
 } catch {
     # Non-fatal : import de tunnel optionnel, jamais bloquant pour la session.
 }
+
+try {
+    # Backlog docs/FEATURES.md #69 (complement) : raccourci CLAVIER pour le Mode Cinema.
+    # Mecanisme NATIF documente : un fichier .lnk place dans le menu Demarrer peut porter
+    # une propriete Hotkey (Ctrl+Alt+<touche>) que Windows enregistre comme raccourci
+    # global, SANS aucune app qui tourne en fond. On cree ce .lnk ici (via WScript.Shell,
+    # COM natif Windows) seulement si le script Mode Cinema a bien ete depose par le
+    # module 48w (sinon rien). Touche choisie : Ctrl+Alt+C (C = Cinema).
+    $cinemaScript = "C:\Windows12\cinema-mode\CinemaMode.ps1"
+    if (Test-Path $cinemaScript) {
+        $startMenu = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs"
+        New-Item -Path $startMenu -ItemType Directory -Force -ErrorAction SilentlyContinue | Out-Null
+        $lnkPath = Join-Path $startMenu "Mode Cinema Windows 12.lnk"
+        $wsh = New-Object -ComObject WScript.Shell
+        $sc = $wsh.CreateShortcut($lnkPath)
+        $sc.TargetPath = "powershell.exe"
+        $sc.Arguments = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$cinemaScript`""
+        $sc.WorkingDirectory = "C:\Windows12\cinema-mode"
+        $sc.Hotkey = "CTRL+ALT+C"
+        $sc.Description = "Bascule le Mode Cinema Windows 12 (Ctrl+Alt+C)"
+        $sc.Save()
+    }
+} catch {
+    # Non-fatal : le raccourci bureau .bat (depose par le module 48w) reste disponible
+    # meme si l'association du raccourci clavier echoue.
+}
