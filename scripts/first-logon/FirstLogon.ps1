@@ -319,3 +319,22 @@ try {
     # (edition sans ces cmdlets, droits insuffisants), les apps preinstallees restent
     # celles de Windows stock.
 }
+
+try {
+    # Backlog docs/FEATURES.md #58 : "VPN integre au profil de build (config WireGuard
+    # pre-remplie, opt-in)". Verifie reellement (recherche web, pas suppose) : la
+    # commande officielle documentee est "wireguard.exe /installtunnelservice <conf>"
+    # (docs/enterprise.md du projet WireGuard). AUCUN flag d'installation silencieuse du
+    # CLIENT lui-meme n'est confirme fiable (une source communautaire rapporte que la
+    # fenetre d'installation s'affiche quand meme malgre /installmanagerservice) — donc
+    # ce bloc n'installe PAS WireGuard automatiquement, il importe seulement un tunnel SI
+    # le client est deja present ET qu'un fichier de config a ete fourni par
+    # l'utilisateur (opt-in reel : rien ne se passe si l'un des deux manque).
+    $wgExe = "C:\Program Files\WireGuard\wireguard.exe"
+    $wgConf = "C:\Windows12\vpn\wireguard.conf"
+    if ((Test-Path $wgExe) -and (Test-Path $wgConf)) {
+        Start-Process -FilePath $wgExe -ArgumentList "/installtunnelservice", "`"$wgConf`"" -Wait -ErrorAction Stop
+    }
+} catch {
+    # Non-fatal : import de tunnel optionnel, jamais bloquant pour la session.
+}
