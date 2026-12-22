@@ -270,4 +270,66 @@ internal static class Icons
         };
         return polygon;
     }
+
+    internal static UIElement Play(double size = 14)
+    {
+        var fill = new SolidColorBrush(Color.FromRgb(0xF2, 0xEE, 0xE8));
+        return new Polygon
+        {
+            Points = new PointCollection(new[] { new Point(0, 0), new Point(size, size / 2), new Point(0, size) }),
+            Fill = fill,
+            Width = size,
+            Height = size,
+        };
+    }
+
+    internal static UIElement Pause(double size = 14)
+    {
+        var fill = new SolidColorBrush(Color.FromRgb(0xF2, 0xEE, 0xE8));
+        var grid = new System.Windows.Controls.Grid { Width = size, Height = size };
+        var bar1 = new Rectangle { Width = size * 0.32, Height = size, Fill = fill, HorizontalAlignment = HorizontalAlignment.Left };
+        var bar2 = new Rectangle { Width = size * 0.32, Height = size, Fill = fill, HorizontalAlignment = HorizontalAlignment.Right };
+        grid.Children.Add(bar1);
+        grid.Children.Add(bar2);
+        return grid;
+    }
+
+    internal static UIElement SkipNext(double size = 13)
+    {
+        var fill = new SolidColorBrush(Color.FromRgb(0xF2, 0xEE, 0xE8));
+        var panel = new System.Windows.Controls.StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal };
+        panel.Children.Add(new Polygon
+        {
+            Points = new PointCollection(new[] { new Point(0, 0), new Point(size * 0.7, size / 2), new Point(0, size) }),
+            Fill = fill,
+            Width = size * 0.7,
+            Height = size,
+        });
+        panel.Children.Add(new Rectangle { Width = size * 0.18, Height = size, Fill = fill, Margin = new Thickness(1, 0, 0, 0) });
+        return panel;
+    }
+
+    internal static UIElement SkipPrevious(double size = 13)
+    {
+        var fill = new SolidColorBrush(Color.FromRgb(0xF2, 0xEE, 0xE8));
+        var panel = new System.Windows.Controls.StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal };
+        panel.Children.Add(new Rectangle { Width = size * 0.18, Height = size, Fill = fill, Margin = new Thickness(0, 0, 1, 0) });
+        panel.Children.Add(new Polygon
+        {
+            Points = new PointCollection(new[] { new Point(size * 0.7, 0), new Point(0, size / 2), new Point(size * 0.7, size) }),
+            Fill = fill,
+            Width = size * 0.7,
+            Height = size,
+        });
+        return panel;
+    }
+
+    internal static UIElement MusicNote(double size = 20)
+    {
+        var fill = new SolidColorBrush(Color.FromRgb(0xA7, 0x8B, 0xFA));
+        var grid = new System.Windows.Controls.Grid { Width = size, Height = size };
+        grid.Children.Add(new Ellipse { Width = size * 0.34, Height = size * 0.34, Fill = fill, VerticalAlignment = VerticalAlignment.Bottom, HorizontalAlignment = HorizontalAlignment.Left });
+        grid.Children.Add(new Rectangle { Width = size * 0.08, Height = size * 0.8, Fill = fill, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(size * 0.26, 0, 0, size * 0.1) });
+        return grid;
+    }
 }

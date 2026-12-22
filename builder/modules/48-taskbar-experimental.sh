@@ -67,7 +67,7 @@ module_48_taskbar_experimental() {
   log_info ".NET SDK trouvé : $dotnet_bin ($("$dotnet_bin" --version 2>/dev/null))"
 
   log_info "Compilation de la barre des tâches flottante (dotnet publish -r win-x64 --self-contained)..."
-  local publish_dir="$app_src_dir/bin/Release/net8.0-windows/win-x64/publish"
+  local publish_dir="$app_src_dir/bin/Release/net8.0-windows10.0.19041.0/win-x64/publish"
   if ! DOTNET_CLI_TELEMETRY_OPTOUT=1 "$dotnet_bin" publish "$app_src_dir/Taskbar.csproj" \
       -c Release -r win-x64 --self-contained true >>"$LOG_FILE" 2>&1; then
     log_warn "Échec de la compilation de apps/taskbar (voir $LOG_FILE) — étape SKIPPED, rien déposé."
