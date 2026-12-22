@@ -73,14 +73,16 @@ public sealed class MainWindow : Window
     private UIElement BuildRoot()
     {
         // Teinte violette translucide par-dessus l'acrylic (le wallpaper transparaît dessous).
+        // Structure relevée sur la vidéo : titlebar pleine largeur, puis la sidebar démarre
+        // JUSTE sous la titlebar (pleine hauteur) tandis que la toolbar n'est QUE au-dessus
+        // de la carte principale, dans la colonne de droite. (Avant la toolbar était pleine
+        // largeur et poussait toute la sidebar ~54 px trop bas.)
         var root = new Grid { Background = Tint() };
-        root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(84) });   // titlebar (centre y≈43, cf. vidéo)
-        root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(54) });   // toolbar (centre y≈111, cf. vidéo)
+        root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(86) });   // titlebar (centre y≈43)
         root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) }); // body
 
         var tb = BuildTitleBar(); Grid.SetRow(tb, 0); root.Children.Add(tb);
-        var tool = BuildToolbar(); Grid.SetRow(tool, 1); root.Children.Add(tool);
-        var body = BuildBody(); Grid.SetRow(body, 2); root.Children.Add(body);
+        var body = BuildBody(); Grid.SetRow(body, 1); root.Children.Add(body);
         return root;
     }
 
@@ -112,7 +114,8 @@ public sealed class MainWindow : Window
         Grid.SetColumn(left, 0); grid.Children.Add(left);
 
         // --- Onglets ---
-        var tabs = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(18, 0, 0, 0) };
+        // Décalé vers la droite pour coller à la position de l'onglet dans la vidéo (≈ x local 326).
+        var tabs = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(128, 0, 0, 0) };
         tabs.Children.Add(ActiveTab("Quick access"));
         tabs.Children.Add(HitBtn(IconLines(Glyph.Plus), "Nouvel onglet", new Thickness(6, 0, 0, 0)));
         tabs.Children.Add(HitBtn(IconLines(Glyph.Close), "Fermer l'onglet", new Thickness(2, 0, 0, 0)));
@@ -149,8 +152,8 @@ public sealed class MainWindow : Window
     // ------------------------------------------------------------------ Toolbar
     private UIElement BuildToolbar()
     {
-        // Aligné sur le bord gauche de la carte principale (20 body + 250 sidebar + 18 gap).
-        var bar = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(288, 0, 0, 0) };
+        // Dans la colonne de droite : aligné sur le contenu de la carte principale.
+        var bar = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(16, 0, 0, 0) };
         bar.Children.Add(ToolButton(Glyph.NewFolder, "New folder", withChevron: true));
         bar.Children.Add(Sep());
         bar.Children.Add(ToolIcon(Glyph.Cut, "Couper"));
@@ -177,7 +180,14 @@ public sealed class MainWindow : Window
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
         var side = BuildSidebar(); Grid.SetColumn(side, 0); grid.Children.Add(side);
-        var main = BuildMain(); Grid.SetColumn(main, 2); grid.Children.Add(main);
+
+        // Colonne de droite = toolbar (en haut) + carte principale (dessous).
+        var right = new Grid();
+        right.RowDefinitions.Add(new RowDefinition { Height = new GridLength(54) }); // toolbar (centre y≈111)
+        right.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        var tool = BuildToolbar(); Grid.SetRow(tool, 0); right.Children.Add(tool);
+        var main = BuildMain(); Grid.SetRow(main, 1); right.Children.Add(main);
+        Grid.SetColumn(right, 2); grid.Children.Add(right);
         return grid;
     }
 
@@ -319,7 +329,8 @@ public sealed class MainWindow : Window
     // ------------------------------------------------------------------ Tuile dossier (vraie icône shell)
     private UIElement Tile(string name, string path, string fallbackHex)
     {
-        var tile = new Border { Background = Theme.Tile, CornerRadius = new CornerRadius(12), Width = 150, Height = 118, Margin = new Thickness(0, 0, 14, 0), Cursor = Cursors.Hand };
+        // 122 de large + 13 de marge = pas de ~135 → les 6 tuiles tiennent sur une seule ligne (cf. vidéo).
+        var tile = new Border { Background = Theme.Tile, CornerRadius = new CornerRadius(12), Width = 122, Height = 116, Margin = new Thickness(0, 0, 13, 0), Cursor = Cursors.Hand };
         var col = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
 
         FrameworkElement icon;
@@ -365,7 +376,7 @@ public sealed class MainWindow : Window
 
     private UIElement NavItem(UIElement icon, string text, bool selected = false, bool chevron = false)
     {
-        var b = new Border { CornerRadius = new CornerRadius(8), Padding = new Thickness(8, 7, 8, 7), Margin = new Thickness(0, 1, 0, 1), Background = selected ? Theme.NavSel : Brushes.Transparent, Cursor = Cursors.Hand };
+        var b = new Border { CornerRadius = new CornerRadius(8), Padding = new Thickness(8, 10, 8, 10), Margin = new Thickness(0, 1, 0, 1), Background = selected ? Theme.NavSel : Brushes.Transparent, Cursor = Cursors.Hand };
         var grid = new Grid();
         var row = new StackPanel { Orientation = Orientation.Horizontal };
         row.Children.Add(icon); row.Children.Add(Lbl(text, 12.5, Theme.Text, new Thickness(10, 0, 0, 0)));
@@ -385,7 +396,7 @@ public sealed class MainWindow : Window
 
     private void AddTag(Panel host, string hex, string name)
     {
-        var b = new Border { CornerRadius = new CornerRadius(8), Padding = new Thickness(8, 6, 8, 6), Margin = new Thickness(0, 1, 0, 1), Cursor = Cursors.Hand };
+        var b = new Border { CornerRadius = new CornerRadius(8), Padding = new Thickness(8, 10, 8, 10), Margin = new Thickness(0, 1, 0, 1), Cursor = Cursors.Hand };
         var row = new StackPanel { Orientation = Orientation.Horizontal };
         row.Children.Add(new Ellipse { Width = 12, Height = 12, Fill = Theme.Solid(hex), VerticalAlignment = VerticalAlignment.Center });
         row.Children.Add(Lbl(name, 12.5, Theme.Text, new Thickness(10, 0, 0, 0)));
