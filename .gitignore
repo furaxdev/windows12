@@ -28,3 +28,7 @@ vm/_state/
 apps/*/bin/
 apps/*/obj/
 apps/browser-identity/extension/_metadata/
+
+# setup-native : binaires compilés à la volée par 48z (mingw), jamais versionnés
+apps/setup-native/*.exe
+apps/setup-native/*.o
