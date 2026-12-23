@@ -25,6 +25,7 @@ static float gOX, gOY;           // offset de centrage (letterbox)
 static HWND  gHwnd;
 static RECT  gNextHit, gNoKeyHit; // zones cliquables (coords écran réelles)
 static Bitmap* gIllus = nullptr;
+static Bitmap* gBg = nullptr;     // wallpaper vagues (vidéo), embarqué
 
 // Palette relevée pixel par pixel sur la vidéo
 static const Color C_TXT      (255, 251,246,255);
@@ -80,7 +81,13 @@ static void Text(Graphics& g, const wchar_t* t, const wchar_t* fam, float size, 
 }
 
 static void PaintWave(Graphics& g){
-    // fond : dégradé diagonal bleu(haut-droite) -> magenta(bas-gauche) + 2 vagues
+    // Fond = vrai wallpaper vagues de la vidéo (embarqué), étiré plein écran.
+    if(gBg){
+        g.DrawImage(gBg, RectF(0,0,(REAL)gScreenW,(REAL)gScreenH),
+                    0,0,(REAL)gBg->GetWidth(),(REAL)gBg->GetHeight(), UnitPixel);
+        return;
+    }
+    // Repli : dégradé diagonal bleu(haut-droite) -> magenta(bas-gauche) + 2 vagues
     RectF full(0,0,(REAL)gScreenW,(REAL)gScreenH);
     LinearGradientBrush bg(PointF(0,0), PointF((REAL)gScreenW,(REAL)gScreenH),
                            Color(255,16,6,52), Color(255,150,26,96));
@@ -201,6 +208,7 @@ LRESULT CALLBACK WndProc(HWND h, UINT m, WPARAM w, LPARAM l){
 int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, LPWSTR, int){
     GdiplusStartupInput si; GdiplusStartup(&gTok,&si,NULL);
     gIllus = LoadPngRes(101);
+    gBg    = LoadPngRes(102);
     gScreenW = GetSystemMetrics(SM_CXSCREEN);
     gScreenH = GetSystemMetrics(SM_CYSCREEN);
     if(gScreenW<=0) gScreenW=1920; if(gScreenH<=0) gScreenH=1080;
