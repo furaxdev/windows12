@@ -115,7 +115,7 @@ public sealed class MainWindow : Window
 
         // --- Onglets ---
         // Décalé vers la droite pour coller à la position de l'onglet dans la vidéo (≈ x local 326).
-        var tabs = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(128, 0, 0, 0) };
+        var tabs = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(121, 0, 0, 0) };
         tabs.Children.Add(ActiveTab("Quick access"));
         tabs.Children.Add(HitBtn(IconLines(Glyph.Plus), "Nouvel onglet", new Thickness(6, 0, 0, 0)));
         tabs.Children.Add(HitBtn(IconLines(Glyph.Close), "Fermer l'onglet", new Thickness(2, 0, 0, 0)));
@@ -205,7 +205,7 @@ public sealed class MainWindow : Window
         nav.Children.Add(NavItem(Glyphs.Cloud(), "OneDrive"));
         nav.Children.Add(NavItem(Glyphs.Pc(), "This PC"));
         nav.Children.Add(NavItem(Glyphs.Trash(), "Recycle Bin"));
-        var navCard = Card(nav, new Thickness(28, 8, 10, 8));
+        var navCard = Card(nav, new Thickness(28, 13, 10, 8));
         Grid.SetRow(navCard, 0); stack.Children.Add(navCard);
 
         // Carte tags
@@ -215,7 +215,7 @@ public sealed class MainWindow : Window
         AddTag(tags, "#D2222B", "Red"); AddTag(tags, "#0F78C8", "Blue"); AddTag(tags, "#F1DF3B", "Yellow");
         AddTag(tags, "#37B88E", "Green"); AddTag(tags, "#DE7E40", "Orange"); AddTag(tags, "#7A33A0", "Purple");
         AddTag(tags, "#E8469A", "Pink");
-        var tagCard = Card(tags, new Thickness(28, 8, 10, 8)); tagCard.Margin = new Thickness(0, 38, 0, 0);
+        var tagCard = Card(tags, new Thickness(28, 8, 10, 8)); tagCard.Margin = new Thickness(0, 41, 0, 0);
         Grid.SetRow(tagCard, 1); stack.Children.Add(tagCard);
 
         // Disque
@@ -268,7 +268,7 @@ public sealed class MainWindow : Window
 
     private UIElement BuildBreadcrumb()
     {
-        var grid = new Grid();
+        var grid = new Grid { Margin = new Thickness(0, 4, 0, 0) }; // +4 bas (calage vidéo)
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(330) });
 
@@ -292,7 +292,7 @@ public sealed class MainWindow : Window
     {
         // Espacements relevés sur la vidéo : la carte principale respire beaucoup plus que
         // dans ma v1 (titre→section ≈ 77 px, section→tuiles ≈ 25 px, tuiles→Recent large).
-        var sv = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Margin = new Thickness(0, 24, 0, 0) };
+        var sv = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Margin = new Thickness(0, 20, 0, 0) };
         var col = new StackPanel();
 
         col.Children.Add(Lbl("Quick access", 24, Theme.Text, new Thickness(2, 6, 0, 54), bold: true));
@@ -300,7 +300,7 @@ public sealed class MainWindow : Window
         // Section Pinned Files
         col.Children.Add(SectionHeader(Glyphs.Pin(), "Pinned Files", collapsible: true));
 
-        var tiles = new WrapPanel { Margin = new Thickness(0, 26, 0, 0) };
+        var tiles = new WrapPanel { Margin = new Thickness(6, 26, 0, 0) };
         tiles.Children.Add(Tile("Desktop", Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "#3B82F6"));
         tiles.Children.Add(Tile("Documents", Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "#2DD4BF"));
         tiles.Children.Add(Tile("Downloads", System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads"), "#34D399"));
