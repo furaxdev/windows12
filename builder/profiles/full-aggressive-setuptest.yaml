@@ -1,0 +1,69 @@
+# Profil "full-aggressive" — TOUT activé, y compris les fonctionnalités EXPERIMENTAL.
+#
+# Demande explicite de FuraxDev (03/10/2026) : "l'ISO Windows 12 complet". Ce profil
+# combine toutes les personnalisations du profil "full" avec les trois fonctionnalités
+# expérimentales (taskbar flottante maison, écran d'accueil avant Setup, suppression
+# agressive des mentions "Windows 11") — chacune documentée comme EXPERIMENTAL/UNTESTED
+# pour le rendu réel au boot (voir docs/FEATURES.md et docs/AGGRESSIVE_DEBRANDING_LAB.md).
+#
+# ⚠️ Ne PAS utiliser ce profil comme profil par défaut recommandé : il active des
+# fonctionnalités dont les risques (signatures Authenticode invalidées, rendu WPF non
+# confirmé dans WinPE, barre des tâches qui cache la vraie) ont été explicitement acceptés
+# par FuraxDev pour CETTE expérimentation précise, pas comme réglage par défaut du projet.
+
+name: full-aggressive
+
+features:
+  trivial_marker: true
+  wallpaper: true
+  installer_background: true
+  autounattend: true
+  first_logon: true
+  branding: true
+  theme: true
+  theme_variant: dark
+  privacy_performance: true
+  # EXPERIMENTAL/UNTESTED — activé ici à la demande explicite de FuraxDev pour ce build.
+  taskbar_floating_pill_experimental: true
+  # EXPERIMENTAL/UNTESTED — activé ici à la demande explicite de FuraxDev pour ce build.
+  setup_wizard_experimental: true
+  # EXPERIMENTAL — activé ici à la demande explicite de FuraxDev pour ce build, risques
+  # assumés (voir docs/AGGRESSIVE_DEBRANDING_LAB.md).
+  debrand_aggressive: true
+  # --- Ajout du 20/12/2026 : demande explicite de FuraxDev de tester en VirtualBox un
+  # ISO le plus proche possible de la vidéo. Toutes les fonctionnalités EXPERIMENTAL
+  # ajoutées depuis (curseur, icônes, thème Terminal, son de démarrage, écran de veille,
+  # rapport de santé système, pack de thème, partage local, OOBE maison, police,
+  # app Paramètres, Cortana, identité navigateur, emoji) sont activées ici pour CE build
+  # précis. Chacune reste documentée EXPERIMENTAL/rendu réel au boot UNCONFIRMED dans
+  # docs/FEATURES.md — les activer ici ne change pas ce statut, juste l'expose à un vrai
+  # test utilisateur en VM.
+  cortana_experimental: true
+  browser_identity_experimental: true
+  oobe_welcome_experimental: true
+  emoji_font_experimental: true
+  font_family_experimental: true
+  settings_experimental: true
+  setup_exe_restyle_experimental: true
+  oobe_css_restyle_experimental: true
+  custom_cursor_experimental: true
+  terminal_theme_experimental: true
+  custom_icons_experimental: true
+  startup_sound_experimental: true
+  screensaver_experimental: true
+  health_report_experimental: true
+  theme_pack_experimental: true
+  local_share_experimental: true
+  # EXPERIMENTAL — animation de boot Windows 12 (logo + spinner de la vidéo) via HackBGRT animé (MIT), installée au 1er login.
+  # Voir builder/modules/48u-boot-animation-experimental.sh + assets/boot-animation/README.md. Rendu réel au boot UNCONFIRMED.
+  boot_animation_experimental: true
+
+  # EXPERIMENTAL — File explorer Windows 12 maison (fidèle à la vidéo : acrylic DWM + vraies icônes
+  # shell Windows 11 chargées AU RUNTIME depuis la machine, aucun fichier Microsoft embarqué).
+  # App séparée (C:\Windows12\file-manager\) — JAMAIS un remplacement de explorer.exe. Opt-in.
+  # Voir apps/file-manager/ + builder/modules/48y-file-manager-experimental.sh. Rendu réel UNCONFIRMED.
+  file_manager_experimental: true
+
+  # EXPERIMENTAL — TEST E2E du setup natif Windows 12 (remplace le frontend Setup via winpeshl.ini,
+  # pilote diskpart/DISM/bcdboot). EFFACE le disque 0. VM JETABLE UNIQUEMENT.
+  setup_native_experimental: true

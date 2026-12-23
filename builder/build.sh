@@ -283,6 +283,11 @@ if grep -q '^\s*file_manager_experimental:\s*true' "$PROFILE_FILE"; then
 else
   FEATURE_FILE_MANAGER_EXPERIMENTAL=0
 fi
+if grep -q '^\s*setup_native_experimental:\s*true' "$PROFILE_FILE"; then
+  FEATURE_SETUP_NATIVE_EXPERIMENTAL=1
+else
+  FEATURE_SETUP_NATIVE_EXPERIMENTAL=0
+fi
 log_info "Feature trivial_marker (profil $PROFILE) : $FEATURE_TRIVIAL_MARKER"
 log_info "Feature wallpaper (profil $PROFILE) : $FEATURE_WALLPAPER"
 log_info "Feature installer_background (profil $PROFILE) : $FEATURE_INSTALLER_BACKGROUND"
@@ -316,6 +321,7 @@ log_info "Feature assistant_shortcut_experimental (profil $PROFILE) : $FEATURE_A
 log_info "Feature cinema_mode_experimental (profil $PROFILE) : $FEATURE_CINEMA_MODE_EXPERIMENTAL (EXPERIMENTAL — bascule notifications toast + luminosité via un raccourci, PAS de Focus Assist (format registre non documenté, risque écarté), opt-in uniquement)"
 log_info "Feature sound_theme_experimental (profil $PROFILE) : $FEATURE_SOUND_THEME_EXPERIMENTAL (EXPERIMENTAL — sons de notification/erreur synthétisés, complète le son de démarrage (#90), mécanisme natif AppEvents\\Schemes, opt-in uniquement)"
 log_info "Feature file_manager_experimental (profil $PROFILE) : $FEATURE_FILE_MANAGER_EXPERIMENTAL (EXPERIMENTAL — File explorer Windows 12 maison (acrylic + vraies icônes shell au runtime), app séparée jamais un remplacement d'explorer.exe, opt-in uniquement)"
+log_info "Feature setup_native_experimental (profil $PROFILE) : $FEATURE_SETUP_NATIVE_EXPERIMENTAL (EXPERIMENTAL — TRÈS SENSIBLE — remplace le frontend Windows Setup par notre setup natif (Win32+GDI+, winpeshl.ini) qui pilote diskpart/DISM/bcdboot ; EFFACE le disque 0 ; test VM jetable uniquement, opt-in)"
 log_info "Feature boot_spinner_experimental (profil $PROFILE) : $FEATURE_BOOT_SPINNER_EXPERIMENTAL (EXPERIMENTAL — redessine les 241 glyphes de l'animation de boot (police Segoe Boot Semilight, patchée au build sur le WIM de l'utilisateur, jamais un fichier Microsoft committé), rendu réel au boot UNCONFIRMED, opt-in uniquement)"
 
 # --- Pipeline ---
@@ -341,6 +347,18 @@ if [[ "$FEATURE_SETUP_WIZARD_EXPERIMENTAL" -eq 1 ]]; then
 else
   log_step "44b-setup-wizard : SKIPPED (EXPERIMENTAL, désactivé par défaut/par le profil $PROFILE)"
   report_step "44b-setup-wizard" "SKIPPED" "expérimental, désactivé par défaut"
+fi
+
+# 48z : notre setup natif REMPLACE le frontend Setup (winpeshl.ini) — incompatible avec 44b
+# (qui chaîne vers le setup natif). Opère sur boot.wim dans $EXTRACT_DIR (après extraction).
+if [[ "$FEATURE_SETUP_NATIVE_EXPERIMENTAL" -eq 1 ]]; then
+  if [[ "$FEATURE_SETUP_WIZARD_EXPERIMENTAL" -eq 1 ]]; then
+    log_warn "setup_native ET setup_wizard activés : les deux écrivent winpeshl.ini. setup_native (48z) prend le dessus."
+  fi
+  module_48z_setup_native_experimental
+else
+  log_step "48z-setup-native : SKIPPED (EXPERIMENTAL, désactivé par défaut/par le profil $PROFILE)"
+  report_step "48z-setup-native" "SKIPPED" "expérimental, désactivé par défaut"
 fi
 
 module_20_identify
