@@ -1,11 +1,14 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using System.Windows.Shell;
 
@@ -105,27 +108,27 @@ public sealed class MainWindow : Window
 
         // --- Groupe gauche : hamburger, dossier + "File explorer", loupe ---
         var left = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-        left.Children.Add(HitBtn(IconLines(Glyph.Menu), "Menu"));
+        left.Children.Add(HitBtn(Img("menu", 20, Glyph.Menu), "Menu"));
         var folder = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 0, 0) };
-        folder.Children.Add(new ContentControl { Content = Glyphs.FolderMini(), VerticalAlignment = VerticalAlignment.Center });
+        folder.Children.Add(new ContentControl { Content = Img("folder-title", 22), VerticalAlignment = VerticalAlignment.Center });
         folder.Children.Add(Lbl("File explorer", 13.5, Theme.Text, new Thickness(8, 0, 0, 0)));
         left.Children.Add(folder);
-        left.Children.Add(HitBtn(IconLines(Glyph.Search), "Rechercher", new Thickness(10, 0, 0, 0)));
+        left.Children.Add(HitBtn(Img("search", 18, Glyph.Search), "Rechercher", new Thickness(10, 0, 0, 0)));
         Grid.SetColumn(left, 0); grid.Children.Add(left);
 
         // --- Onglets ---
         // Décalé vers la droite pour coller à la position de l'onglet dans la vidéo (≈ x local 326).
         var tabs = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(121, 0, 0, 0) };
         tabs.Children.Add(ActiveTab("Quick access"));
-        tabs.Children.Add(HitBtn(IconLines(Glyph.Plus), "Nouvel onglet", new Thickness(6, 0, 0, 0)));
-        tabs.Children.Add(HitBtn(IconLines(Glyph.Close), "Fermer l'onglet", new Thickness(2, 0, 0, 0)));
+        tabs.Children.Add(HitBtn(Img("new-tab", 18, Glyph.Plus), "Nouvel onglet", new Thickness(6, 0, 0, 0)));
+        tabs.Children.Add(HitBtn(Img("tab-close", 16, Glyph.Close), "Fermer l'onglet", new Thickness(2, 0, 0, 0)));
         Grid.SetColumn(tabs, 1); grid.Children.Add(tabs);
 
         // --- Boutons fenêtre ---
         var win = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Top };
-        win.Children.Add(WinBtn(Glyph.WinMin, () => WindowState = WindowState.Minimized));
-        win.Children.Add(WinBtn(Glyph.WinMax, () => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized));
-        win.Children.Add(WinBtn(Glyph.WinClose, Close, danger: true));
+        win.Children.Add(WinBtn("win-min", Glyph.WinMin, () => WindowState = WindowState.Minimized));
+        win.Children.Add(WinBtn("win-max", Glyph.WinMax, () => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized));
+        win.Children.Add(WinBtn("win-close", Glyph.WinClose, Close, danger: true));
         Grid.SetColumn(win, 2); grid.Children.Add(win);
 
         return grid;
@@ -143,7 +146,7 @@ public sealed class MainWindow : Window
         };
         WindowChrome.SetIsHitTestVisibleInChrome(b, true);
         var row = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-        row.Children.Add(Glyphs.Star(16, Theme.Amber));
+        row.Children.Add(Img("star", 16));
         row.Children.Add(Lbl(text, 13, Theme.Text, new Thickness(8, 0, 0, 0)));
         b.Child = row;
         return b;
@@ -154,18 +157,18 @@ public sealed class MainWindow : Window
     {
         // Dans la colonne de droite : aligné sur le contenu de la carte principale.
         var bar = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(16, 0, 0, 0) };
-        bar.Children.Add(ToolButton(Glyph.NewFolder, "New folder", withChevron: true));
+        bar.Children.Add(ToolButton("new-folder", Glyph.NewFolder, "New folder", withChevron: true));
         bar.Children.Add(Sep());
-        bar.Children.Add(ToolIcon(Glyph.Cut, "Couper"));
-        bar.Children.Add(ToolIcon(Glyph.Copy, "Copier"));
-        bar.Children.Add(ToolIcon(Glyph.Paste, "Coller"));
-        bar.Children.Add(ToolIcon(Glyph.Rename, "Renommer"));
-        bar.Children.Add(ToolIcon(Glyph.Share, "Partager"));
-        bar.Children.Add(ToolIcon(Glyph.Delete, "Supprimer"));
+        bar.Children.Add(ToolIcon("cut", Glyph.Cut, "Couper"));
+        bar.Children.Add(ToolIcon("copy", Glyph.Copy, "Copier"));
+        bar.Children.Add(ToolIcon("paste", Glyph.Paste, "Coller"));
+        bar.Children.Add(ToolIcon("rename", Glyph.Rename, "Renommer"));
+        bar.Children.Add(ToolIcon("share", Glyph.Share, "Partager"));
+        bar.Children.Add(ToolIcon("delete", Glyph.Delete, "Supprimer"));
         bar.Children.Add(Sep());
-        bar.Children.Add(ToolButton(Glyph.Sort, "Sort by", withChevron: true));
-        bar.Children.Add(ToolButton(Glyph.View, "View", withChevron: true));
-        bar.Children.Add(ToolIcon(Glyph.More, "Plus"));
+        bar.Children.Add(ToolButton("sort-by", Glyph.Sort, "Sort by", withChevron: true));
+        bar.Children.Add(ToolButton("view", Glyph.View, "View", withChevron: true));
+        bar.Children.Add(ToolIcon("more", Glyph.More, "Plus"));
         return bar;
     }
 
@@ -200,17 +203,17 @@ public sealed class MainWindow : Window
 
         // Carte nav
         var nav = new StackPanel();
-        nav.Children.Add(NavHeader(Glyphs.Bookmark(), "Pinned Files"));
-        nav.Children.Add(NavItem(Glyphs.Star(18, Theme.Amber), "Quick Access", selected: true, chevron: true));
-        nav.Children.Add(NavItem(Glyphs.Cloud(), "OneDrive"));
-        nav.Children.Add(NavItem(Glyphs.Pc(), "This PC"));
-        nav.Children.Add(NavItem(Glyphs.Trash(), "Recycle Bin"));
+        nav.Children.Add(NavHeader(Img("pin", 18), "Pinned Files"));
+        nav.Children.Add(NavItem(Img("star", 18), "Quick Access", selected: true, chevron: true));
+        nav.Children.Add(NavItem(Img("cloud", 18), "OneDrive"));
+        nav.Children.Add(NavItem(Img("this-pc", 18), "This PC"));
+        nav.Children.Add(NavItem(Img("recycle-bin", 18), "Recycle Bin"));
         var navCard = Card(nav, new Thickness(28, 13, 10, 8));
         Grid.SetRow(navCard, 0); stack.Children.Add(navCard);
 
         // Carte tags
         var tags = new StackPanel();
-        tags.Children.Add(NavHeader(Glyphs.Tag(), "Tags"));
+        tags.Children.Add(NavHeader(Img("tag", 18), "Tags"));
         // Pastilles échantillonnées pixel par pixel sur la vidéo (frame 06:44).
         AddTag(tags, "#D2222B", "Red"); AddTag(tags, "#0F78C8", "Blue"); AddTag(tags, "#F1DF3B", "Yellow");
         AddTag(tags, "#37B88E", "Green"); AddTag(tags, "#DE7E40", "Orange"); AddTag(tags, "#7A33A0", "Purple");
@@ -242,7 +245,7 @@ public sealed class MainWindow : Window
 
         _ = frac; // la vidéo n'affiche PAS de barre de capacité, seulement icône + 2 lignes de texte
         var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(10, 16, 6, 24) };
-        row.Children.Add(Glyphs.Drive());
+        row.Children.Add(Img("drive", 26));
         var col = new StackPanel { Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
         col.Children.Add(Lbl(label, 12.5, Theme.Text));
         col.Children.Add(Lbl(sub, 11, Theme.TextMuted, new Thickness(0, 3, 0, 0)));
@@ -273,15 +276,15 @@ public sealed class MainWindow : Window
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(330) });
 
         var nav = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-        nav.Children.Add(RoundIcon(Glyph.Back)); nav.Children.Add(RoundIcon(Glyph.Fwd));
-        nav.Children.Add(RoundIcon(Glyph.ChevDown)); nav.Children.Add(RoundIcon(Glyph.Up, new Thickness(6, 0, 0, 0)));
-        nav.Children.Add(Glyphs.Star(16, Theme.Amber)); nav.Children.Add(Lbl("Quick access", 13, Theme.Text, new Thickness(8, 0, 6, 0)));
+        nav.Children.Add(RoundIcon("back", Glyph.Back)); nav.Children.Add(RoundIcon("forward", Glyph.Fwd));
+        nav.Children.Add(RoundIcon("chev-down", Glyph.ChevDown)); nav.Children.Add(RoundIcon("up", Glyph.Up, new Thickness(6, 0, 0, 0)));
+        nav.Children.Add(Img("star", 16)); nav.Children.Add(Lbl("Quick access", 13, Theme.Text, new Thickness(8, 0, 6, 0)));
         nav.Children.Add(IconLines(Glyph.ChevRight));
         Grid.SetColumn(nav, 0); grid.Children.Add(nav);
 
         var pill = new Border { Background = Theme.SearchPill, CornerRadius = new CornerRadius(18), Height = 36, BorderBrush = Theme.CardBorder, BorderThickness = new Thickness(1), VerticalAlignment = VerticalAlignment.Center };
         var pr = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(14, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
-        pr.Children.Add(IconLines(Glyph.Search));
+        pr.Children.Add(Img("search", 18, Glyph.Search));
         pr.Children.Add(Lbl("Search anything", 12.5, Theme.TextMuted, new Thickness(8, 0, 0, 0)));
         pill.Child = pr;
         Grid.SetColumn(pill, 1); grid.Children.Add(pill);
@@ -298,19 +301,19 @@ public sealed class MainWindow : Window
         col.Children.Add(Lbl("Quick access", 24, Theme.Text, new Thickness(2, 6, 0, 54), bold: true));
 
         // Section Pinned Files
-        col.Children.Add(SectionHeader(Glyphs.Pin(), "Pinned Files", collapsible: true));
+        col.Children.Add(SectionHeader(Img("pin", 18), "Pinned Files", collapsible: true));
 
         var tiles = new WrapPanel { Margin = new Thickness(0, 26, 0, 0) };
-        tiles.Children.Add(Tile("Desktop", Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "#3B82F6"));
-        tiles.Children.Add(Tile("Documents", Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "#2DD4BF"));
-        tiles.Children.Add(Tile("Downloads", System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads"), "#34D399"));
-        tiles.Children.Add(Tile("Music", Environment.GetFolderPath(Environment.SpecialFolder.MyMusic), "#F472B6"));
-        tiles.Children.Add(Tile("Pictures", Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "#A78BFA"));
-        tiles.Children.Add(Tile("Videos", Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "#8B5CF6"));
+        tiles.Children.Add(Tile("Desktop", "desktop", Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "#3B82F6"));
+        tiles.Children.Add(Tile("Documents", "documents", Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "#2DD4BF"));
+        tiles.Children.Add(Tile("Downloads", "downloads", System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads"), "#34D399"));
+        tiles.Children.Add(Tile("Music", "music", Environment.GetFolderPath(Environment.SpecialFolder.MyMusic), "#F472B6"));
+        tiles.Children.Add(Tile("Pictures", "pictures", Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "#A78BFA"));
+        tiles.Children.Add(Tile("Videos", "videos", Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "#8B5CF6"));
         col.Children.Add(tiles);
 
         // Section Recent files
-        var recent = SectionHeader(Glyphs.Recent(), "Recent files", collapsible: false);
+        var recent = SectionHeader(Img("recent", 18), "Recent files", collapsible: false);
         recent.Margin = new Thickness(0, 48, 0, 0);
         col.Children.Add(recent);
 
@@ -328,23 +331,32 @@ public sealed class MainWindow : Window
         return grid;
     }
 
-    // ------------------------------------------------------------------ Tuile dossier (vraie icône shell)
-    private UIElement Tile(string name, string path, string fallbackHex)
+    // ------------------------------------------------------------------ Tuile dossier
+    private UIElement Tile(string name, string iconName, string path, string fallbackHex)
     {
         // 122 de large + 13 de marge = pas de ~135 → les 6 tuiles tiennent sur une seule ligne (cf. vidéo).
         var tile = new Border { Background = Theme.Tile, CornerRadius = new CornerRadius(12), Width = 122, Height = 132, Margin = new Thickness(0, 0, 13, 0), Cursor = Cursors.Hand };
         var col = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
 
+        // Priorité : icône exacte de la vidéo (AR 4789) embarquée ; sinon vraie icône shell
+        // Windows au runtime ; sinon glyphe de dossier coloré (ex. build/exécution hors Windows).
         FrameworkElement icon;
-        var real = Native.GetIcon(path, Native.IconSize.Jumbo);
-        if (real != null)
+        if (LoadIcon(iconName) != null)
         {
-            icon = new Image { Source = real, Width = 52, Height = 52, Stretch = Stretch.Uniform };
-            RenderOptions.SetBitmapScalingMode(icon, BitmapScalingMode.HighQuality);
+            icon = Img(iconName, 64);
         }
         else
         {
-            icon = Glyphs.FolderColored(Theme.Hex(fallbackHex), 52); // fallback propre (ex. build Linux)
+            var real = Native.GetIcon(path, Native.IconSize.Jumbo);
+            if (real != null)
+            {
+                icon = new Image { Source = real, Width = 56, Height = 56, Stretch = Stretch.Uniform };
+                RenderOptions.SetBitmapScalingMode(icon, BitmapScalingMode.HighQuality);
+            }
+            else
+            {
+                icon = Glyphs.FolderColored(Theme.Hex(fallbackHex), 56);
+            }
         }
         col.Children.Add(icon);
         col.Children.Add(Lbl(name, 12.5, Theme.Text, new Thickness(0, 10, 0, 0), false, HorizontalAlignment.Center));
@@ -417,12 +429,12 @@ public sealed class MainWindow : Window
         return grid;
     }
 
-    private UIElement ToolButton(string glyph, string text, bool withChevron)
+    private UIElement ToolButton(string icon, string glyph, string text, bool withChevron)
     {
         var b = new Border { CornerRadius = new CornerRadius(7), Padding = new Thickness(9, 6, 9, 6), Margin = new Thickness(2, 0, 2, 0), Cursor = Cursors.Hand };
         WindowChrome.SetIsHitTestVisibleInChrome(b, true);
         var row = new StackPanel { Orientation = Orientation.Horizontal };
-        row.Children.Add(IconLines(glyph));
+        row.Children.Add(Img(icon, 18, glyph));
         row.Children.Add(Lbl(text, 12.5, Theme.Text, new Thickness(8, 0, withChevron ? 6 : 0, 0)));
         if (withChevron) row.Children.Add(IconLines(Glyph.ChevDown));
         b.Child = row;
@@ -430,18 +442,18 @@ public sealed class MainWindow : Window
         return b;
     }
 
-    private UIElement ToolIcon(string glyph, string tip)
+    private UIElement ToolIcon(string icon, string glyph, string tip)
     {
         var b = new Border { CornerRadius = new CornerRadius(7), Padding = new Thickness(8), Margin = new Thickness(1, 0, 1, 0), Cursor = Cursors.Hand, ToolTip = tip };
-        b.Child = IconLines(glyph);
+        b.Child = Img(icon, 18, glyph);
         b.MouseEnter += (_, _) => b.Background = Theme.NavSel; b.MouseLeave += (_, _) => b.Background = Brushes.Transparent;
         return b;
     }
 
-    private UIElement RoundIcon(string glyph, Thickness margin = default)
+    private UIElement RoundIcon(string icon, string glyph, Thickness margin = default)
     {
         var b = new Border { Width = 30, Height = 30, CornerRadius = new CornerRadius(15), Margin = margin, Cursor = Cursors.Hand };
-        b.Child = IconLines(glyph);
+        b.Child = Img(icon, 18, glyph);
         b.MouseEnter += (_, _) => b.Background = Theme.NavSel; b.MouseLeave += (_, _) => b.Background = Brushes.Transparent;
         return b;
     }
@@ -454,15 +466,54 @@ public sealed class MainWindow : Window
         return b;
     }
 
-    private UIElement WinBtn(string glyph, Action onClick, bool danger = false)
+    private UIElement WinBtn(string icon, string glyph, Action onClick, bool danger = false)
     {
         var b = new Border { Width = 44, Height = 40, Cursor = Cursors.Hand };
         WindowChrome.SetIsHitTestVisibleInChrome(b, true);
-        b.Child = IconLines(glyph);
+        b.Child = Img(icon, 16, glyph);
         b.MouseEnter += (_, _) => b.Background = danger ? Theme.Solid("#E81123") : Theme.NavSel;
         b.MouseLeave += (_, _) => b.Background = Brushes.Transparent;
         b.MouseLeftButtonUp += (_, _) => onClick();
         return b;
+    }
+
+    // ------------------------------------------------------------------ Icônes embarquées (vidéo AR 4789)
+    private static readonly Dictionary<string, BitmapImage?> _iconCache = new();
+
+    private static BitmapImage? LoadIcon(string name)
+    {
+        if (_iconCache.TryGetValue(name, out var cached)) return cached;
+        BitmapImage? bmp = null;
+        try
+        {
+            using var s = Assembly.GetExecutingAssembly().GetManifestResourceStream($"icon.{name}.png");
+            if (s != null)
+            {
+                bmp = new BitmapImage();
+                bmp.BeginInit();
+                bmp.CacheOption = BitmapCacheOption.OnLoad;
+                bmp.StreamSource = s;
+                bmp.EndInit();
+                bmp.Freeze();
+            }
+        }
+        catch { bmp = null; }
+        _iconCache[name] = bmp;
+        return bmp;
+    }
+
+    /// <summary>Icône PNG embarquée (extraite de la vidéo), repli sur un glyphe vectoriel si absente.</summary>
+    private FrameworkElement Img(string name, double size, string? fallbackGlyph = null, Thickness margin = default)
+    {
+        var b = LoadIcon(name);
+        if (b != null)
+        {
+            var img = new Image { Source = b, Width = size, Height = size, Stretch = Stretch.Uniform, Margin = margin, VerticalAlignment = VerticalAlignment.Center };
+            RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
+            return img;
+        }
+        if (fallbackGlyph != null) return IconLines(fallbackGlyph, margin);
+        return new System.Windows.Shapes.Rectangle { Width = size, Height = size, Fill = Brushes.Transparent, Margin = margin };
     }
 
     // dessine une icône "trait" monochrome depuis des données de path (voir Glyph)

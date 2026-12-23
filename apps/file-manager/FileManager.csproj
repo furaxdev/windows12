@@ -18,4 +18,13 @@
     <InvariantGlobalization>true</InvariantGlobalization>
   </PropertyGroup>
 
+  <!-- Icônes extraites de la vidéo concept d'AR 4789 (reprise autorisée par l'auteur),
+       icônes d'origine Icons8. Embarquées dans l'exe (single-file). Nom de ressource :
+       icon.<fichier>.png. Crédits : apps/file-manager/assets/icons/CREDITS.md -->
+  <ItemGroup>
+    <EmbeddedResource Include="assets/icons/*.png">
+      <LogicalName>icon.%(Filename).png</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+
 </Project>
