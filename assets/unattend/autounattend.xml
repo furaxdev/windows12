@@ -93,6 +93,18 @@
                 xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State"
                 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
       <UserData>
+        <!--
+          ProductKey requis par le NOUVEAU Setup de Windows 11 (build 26x00) : sans lui, Setup
+          affiche "Windows ne peut pas lire le paramètre <ProductKey> du fichier de réponses".
+          Clé GÉNÉRIQUE d'édition publiée par Microsoft (Windows 11 Home / "Core" = index 1) :
+          elle sert UNIQUEMENT à indiquer l'édition à installer, elle N'ACTIVE PAS Windows
+          (le système reste à activer avec la vraie licence de l'utilisateur). Ce n'est donc
+          pas un contournement d'activation, juste un sélecteur d'édition pour l'install auto.
+        -->
+        <ProductKey>
+          <Key>YTMG3-N6DKC-DKB77-7M9GH-8HVX7</Key>
+          <WillShowUI>Never</WillShowUI>
+        </ProductKey>
         <AcceptEula>true</AcceptEula>
       </UserData>
       <RunSynchronous>
