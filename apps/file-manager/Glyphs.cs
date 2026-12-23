@@ -15,7 +15,8 @@ internal static class Glyph
     public const string Plus = "M12,5 L12,19 M5,12 L19,12";
     public const string Close = "M6,6 L18,18 M18,6 L6,18";
     public const string NewFolder = "M3,7 L10,7 L12,9 L21,9 L21,19 L3,19 Z M16,12 L16,17 M13.5,14.5 L18.5,14.5";
-    public const string Cut = "M8,8 L16,16 M8,16 L16,8";
+    // Vrais ciseaux (2 anneaux octogonaux + 2 lames croisées), pas un X.
+    public const string Cut = "M8.2,15.5 L7.5,17 L6,17.7 L4.5,17 L3.8,15.5 L4.5,14 L6,13.3 L7.5,14 Z M8.2,8.5 L7.5,10 L6,10.7 L4.5,10 L3.8,8.5 L4.5,7 L6,6.3 L7.5,7 Z M7.5,14 L20,5 M7.5,10 L20,19";
     public const string Copy = "M9,9 L18,9 L18,20 L9,20 Z M6,15 L6,4 L15,4";
     public const string Paste = "M8,4 L6,4 L6,20 L18,20 L18,4 L16,4 M9,4 L9,2 L15,2 L15,4 Z";
     public const string Rename = "M4,20 L8,20 L20,8 L16,4 L4,16 Z M14,6 L18,10";
