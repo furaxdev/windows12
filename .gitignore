@@ -9,6 +9,8 @@ out/
 *.log
 build/_work/
 build/_out/
+build/_parts/
+build/
 
 # OS / editor cruft
 .DS_Store
