@@ -208,9 +208,23 @@ try {
     # désactivé) ou si l'installation échoue, le boot reste celui de Windows.
     $hbDir = "C:\Windows12\boot-animation"
     $hbSetup = Join-Path $hbDir "setup.exe"
+    $hbLog = Join-Path $hbDir "install.log"
     if (Test-Path $hbSetup) {
-        Start-Process -FilePath $hbSetup -ArgumentList "batch install enable-bcdedit" `
-            -WorkingDirectory $hbDir -WindowStyle Hidden -Wait -ErrorAction Stop
+        "[{0}] Lancement HackBGRT: {1} batch install enable-bcdedit" -f (Get-Date -Format o), $hbSetup | Out-File -FilePath $hbLog -Encoding utf8
+        $p = Start-Process -FilePath $hbSetup -ArgumentList "batch install enable-bcdedit" `
+            -WorkingDirectory $hbDir -WindowStyle Hidden -Wait -PassThru `
+            -RedirectStandardOutput (Join-Path $hbDir "install.out.log") `
+            -RedirectStandardError  (Join-Path $hbDir "install.err.log") -ErrorAction Stop
+        "[{0}] HackBGRT terminé, code de sortie = {1}" -f (Get-Date -Format o), $p.ExitCode | Out-File -FilePath $hbLog -Append -Encoding utf8
+        # Vérifie que le loader a bien atterri sur l'ESP (preuve d'installation réelle).
+        try {
+            $null = mountvol S: /S 2>$null
+            $landed = Test-Path "S:\EFI\HackBGRT\loader.efi"
+            "[{0}] loader.efi present sur l'ESP = {1}" -f (Get-Date -Format o), $landed | Out-File -FilePath $hbLog -Append -Encoding utf8
+            mountvol S: /D 2>$null
+        } catch { "[{0}] verif ESP impossible: {1}" -f (Get-Date -Format o), $_.Exception.Message | Out-File -FilePath $hbLog -Append -Encoding utf8 }
+    } else {
+        "[{0}] setup.exe HackBGRT introuvable ($hbSetup) — animation non installée." -f (Get-Date -Format o) | Out-File -FilePath $hbLog -Encoding utf8 -ErrorAction SilentlyContinue
     }
 } catch {
     # Non-fatal : l'animation de boot est un bonus, jamais bloquant pour la session.
