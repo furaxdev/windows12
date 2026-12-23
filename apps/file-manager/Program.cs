@@ -215,7 +215,7 @@ public sealed class MainWindow : Window
         AddTag(tags, "#D2222B", "Red"); AddTag(tags, "#0F78C8", "Blue"); AddTag(tags, "#F1DF3B", "Yellow");
         AddTag(tags, "#37B88E", "Green"); AddTag(tags, "#DE7E40", "Orange"); AddTag(tags, "#7A33A0", "Purple");
         AddTag(tags, "#E8469A", "Pink");
-        var tagCard = Card(tags, new Thickness(8)); tagCard.Margin = new Thickness(0, 30, 0, 0);
+        var tagCard = Card(tags, new Thickness(8)); tagCard.Margin = new Thickness(0, 38, 0, 0);
         Grid.SetRow(tagCard, 1); stack.Children.Add(tagCard);
 
         // Disque
@@ -295,12 +295,12 @@ public sealed class MainWindow : Window
         var sv = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Margin = new Thickness(0, 24, 0, 0) };
         var col = new StackPanel();
 
-        col.Children.Add(Lbl("Quick access", 24, Theme.Text, new Thickness(2, 4, 0, 40), bold: true));
+        col.Children.Add(Lbl("Quick access", 24, Theme.Text, new Thickness(2, 6, 0, 54), bold: true));
 
         // Section Pinned Files
         col.Children.Add(SectionHeader(Glyphs.Pin(), "Pinned Files", collapsible: true));
 
-        var tiles = new WrapPanel { Margin = new Thickness(0, 20, 0, 0) };
+        var tiles = new WrapPanel { Margin = new Thickness(0, 26, 0, 0) };
         tiles.Children.Add(Tile("Desktop", Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "#3B82F6"));
         tiles.Children.Add(Tile("Documents", Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "#2DD4BF"));
         tiles.Children.Add(Tile("Downloads", System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads"), "#34D399"));
@@ -311,7 +311,7 @@ public sealed class MainWindow : Window
 
         // Section Recent files
         var recent = SectionHeader(Glyphs.Recent(), "Recent files", collapsible: false);
-        recent.Margin = new Thickness(0, 54, 0, 0);
+        recent.Margin = new Thickness(0, 60, 0, 0);
         col.Children.Add(recent);
 
         sv.Content = col;
@@ -332,7 +332,7 @@ public sealed class MainWindow : Window
     private UIElement Tile(string name, string path, string fallbackHex)
     {
         // 122 de large + 13 de marge = pas de ~135 → les 6 tuiles tiennent sur une seule ligne (cf. vidéo).
-        var tile = new Border { Background = Theme.Tile, CornerRadius = new CornerRadius(12), Width = 122, Height = 126, Margin = new Thickness(0, 0, 13, 0), Cursor = Cursors.Hand };
+        var tile = new Border { Background = Theme.Tile, CornerRadius = new CornerRadius(12), Width = 122, Height = 132, Margin = new Thickness(0, 0, 13, 0), Cursor = Cursors.Hand };
         var col = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
 
         FrameworkElement icon;
