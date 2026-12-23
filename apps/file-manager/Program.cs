@@ -253,7 +253,7 @@ public sealed class MainWindow : Window
     private UIElement BuildMain()
     {
         var card = new Border { Background = Theme.Card, BorderBrush = Theme.CardBorder, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14) };
-        var grid = new Grid { Margin = new Thickness(42, 22, 18, 10) };
+        var grid = new Grid { Margin = new Thickness(42, 22, 12, 10) };
         grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // breadcrumb + search
         grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) }); // contenu
         grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // footer
@@ -300,7 +300,7 @@ public sealed class MainWindow : Window
         // Section Pinned Files
         col.Children.Add(SectionHeader(Glyphs.Pin(), "Pinned Files", collapsible: true));
 
-        var tiles = new WrapPanel { Margin = new Thickness(6, 26, 0, 0) };
+        var tiles = new WrapPanel { Margin = new Thickness(0, 26, 0, 0) };
         tiles.Children.Add(Tile("Desktop", Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "#3B82F6"));
         tiles.Children.Add(Tile("Documents", Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "#2DD4BF"));
         tiles.Children.Add(Tile("Downloads", System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads"), "#34D399"));
