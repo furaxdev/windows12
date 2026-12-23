@@ -176,7 +176,7 @@ public sealed class MainWindow : Window
     {
         var grid = new Grid { Margin = new Thickness(20, 8, 16, 16) };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(250) }); // sidebar (cf. vidéo ~266)
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(18) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(36) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
         var side = BuildSidebar(); Grid.SetColumn(side, 0); grid.Children.Add(side);
@@ -205,7 +205,7 @@ public sealed class MainWindow : Window
         nav.Children.Add(NavItem(Glyphs.Cloud(), "OneDrive"));
         nav.Children.Add(NavItem(Glyphs.Pc(), "This PC"));
         nav.Children.Add(NavItem(Glyphs.Trash(), "Recycle Bin"));
-        var navCard = Card(nav, new Thickness(8));
+        var navCard = Card(nav, new Thickness(28, 8, 10, 8));
         Grid.SetRow(navCard, 0); stack.Children.Add(navCard);
 
         // Carte tags
@@ -215,7 +215,7 @@ public sealed class MainWindow : Window
         AddTag(tags, "#D2222B", "Red"); AddTag(tags, "#0F78C8", "Blue"); AddTag(tags, "#F1DF3B", "Yellow");
         AddTag(tags, "#37B88E", "Green"); AddTag(tags, "#DE7E40", "Orange"); AddTag(tags, "#7A33A0", "Purple");
         AddTag(tags, "#E8469A", "Pink");
-        var tagCard = Card(tags, new Thickness(8)); tagCard.Margin = new Thickness(0, 38, 0, 0);
+        var tagCard = Card(tags, new Thickness(28, 8, 10, 8)); tagCard.Margin = new Thickness(0, 38, 0, 0);
         Grid.SetRow(tagCard, 1); stack.Children.Add(tagCard);
 
         // Disque
@@ -241,7 +241,7 @@ public sealed class MainWindow : Window
         catch { sub = "14.6 GB free of 500 GB"; }
 
         _ = frac; // la vidéo n'affiche PAS de barre de capacité, seulement icône + 2 lignes de texte
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(10, 16, 6, 6) };
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(10, 16, 6, 24) };
         row.Children.Add(Glyphs.Drive());
         var col = new StackPanel { Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
         col.Children.Add(Lbl(label, 12.5, Theme.Text));
@@ -253,7 +253,7 @@ public sealed class MainWindow : Window
     private UIElement BuildMain()
     {
         var card = new Border { Background = Theme.Card, BorderBrush = Theme.CardBorder, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14) };
-        var grid = new Grid { Margin = new Thickness(18, 14, 18, 10) };
+        var grid = new Grid { Margin = new Thickness(42, 22, 18, 10) };
         grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // breadcrumb + search
         grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) }); // contenu
         grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); // footer
@@ -311,7 +311,7 @@ public sealed class MainWindow : Window
 
         // Section Recent files
         var recent = SectionHeader(Glyphs.Recent(), "Recent files", collapsible: false);
-        recent.Margin = new Thickness(0, 60, 0, 0);
+        recent.Margin = new Thickness(0, 48, 0, 0);
         col.Children.Add(recent);
 
         sv.Content = col;
