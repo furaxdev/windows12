@@ -26,6 +26,7 @@ static HWND  gHwnd;
 static RECT  gNextHit, gNoKeyHit; // zones cliquables (coords écran réelles)
 static Bitmap* gIllus = nullptr;
 static Bitmap* gBg = nullptr;     // wallpaper vagues (vidéo), embarqué
+static Bitmap* gBgBlur = nullptr; // même wallpaper pré-flouté (effet acrylique de la carte)
 
 // Palette relevée pixel par pixel sur la vidéo
 static const Color C_TXT      (255, 251,246,255);
@@ -109,10 +110,22 @@ static void PaintWave(Graphics& g){
 }
 
 static void PaintActivate(Graphics& g){
-    // ---- carte 417..1505 x 173..821 ----
+    // ---- carte 417..1505 x 173..821 : acrylique givré (comme la vidéo) ----
     GraphicsPath card; Path_RoundRect(card, X(417),Y(173),S(1088),S(648),S(26));
-    SolidBrush cb(C_CARD); g.FillPath(&cb,&card);
-    Pen cp(C_CARD_BRD, 1.0f); g.DrawPath(&cp,&card);
+    if(gBgBlur){
+        // on découpe à la carte et on peint le wallpaper FLOUTÉ (aligné sur le fond net),
+        // puis une teinte sombre translucide par-dessus -> verre dépoli.
+        GraphicsState st = g.Save();
+        g.SetClip(&card);
+        g.DrawImage(gBgBlur, RectF(0,0,(REAL)gScreenW,(REAL)gScreenH),
+                    0,0,(REAL)gBgBlur->GetWidth(),(REAL)gBgBlur->GetHeight(), UnitPixel);
+        SolidBrush tint(Color(205, 10, 2, 40)); g.FillRectangle(&tint, RectF(0,0,(REAL)gScreenW,(REAL)gScreenH));
+        g.Restore(st);
+    } else {
+        SolidBrush cb(C_CARD); g.FillPath(&cb,&card);
+    }
+    // liseré clair fin (acrylique)
+    Pen cp(Color(70,255,255,255), S(1.2f)); g.DrawPath(&cp,&card);
 
     // ---- header ----
     Pen wp(C_TXT, S(3));
@@ -207,8 +220,9 @@ LRESULT CALLBACK WndProc(HWND h, UINT m, WPARAM w, LPARAM l){
 
 int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, LPWSTR, int){
     GdiplusStartupInput si; GdiplusStartup(&gTok,&si,NULL);
-    gIllus = LoadPngRes(101);
-    gBg    = LoadPngRes(102);
+    gIllus  = LoadPngRes(101);
+    gBg     = LoadPngRes(102);
+    gBgBlur = LoadPngRes(103);
     gScreenW = GetSystemMetrics(SM_CXSCREEN);
     gScreenH = GetSystemMetrics(SM_CYSCREEN);
     if(gScreenW<=0) gScreenW=1920; if(gScreenH<=0) gScreenH=1080;
