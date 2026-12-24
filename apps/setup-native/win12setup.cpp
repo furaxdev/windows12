@@ -15,6 +15,7 @@
 #include <gdiplus.h>
 #include <shlobj.h>
 #include <algorithm>
+#include <cmath>
 using std::min;
 using namespace Gdiplus;
 
@@ -124,8 +125,10 @@ static void PaintActivate(Graphics& g){
     } else {
         SolidBrush cb(C_CARD); g.FillPath(&cb,&card);
     }
-    // liseré clair fin (acrylique)
-    Pen cp(Color(70,255,255,255), S(1.2f)); g.DrawPath(&cp,&card);
+    // liseré dégradé bleu(haut-droite) -> magenta(bas-gauche), comme la vidéo
+    LinearGradientBrush bordb(PointF(X(1505),Y(173)), PointF(X(417),Y(821)),
+                              Color(235, 85, 85, 182), Color(235, 138, 26, 100));
+    Pen cp(&bordb, S(2.0f)); g.DrawPath(&cp,&card);
 
     // ---- header ----
     Pen wp(C_TXT, S(3));
@@ -135,8 +138,27 @@ static void PaintActivate(Graphics& g){
     Text(g, L"Windows Setup", L"Segoe UI", 21, FontStyleRegular, C_TXT_DIM, 560, 211);
     g.DrawLine(&wp, X(1442),Y(214), X(1462),Y(234)); g.DrawLine(&wp, X(1462),Y(214), X(1442),Y(234)); // close
 
-    // ---- illustration ----
-    if(gIllus) g.DrawImage(gIllus, RectF(X(468),Y(328),S(300),S(370)));
+    // ---- illustration + animation de "tap" (boucle) ----
+    {
+        ULONGLONG tick = GetTickCount64();
+        const double P = 1500.0;                 // période de la boucle (ms)
+        double u = (double)(tick % (ULONGLONG)P) / P;  // phase 0..1
+        double cx = 624, cy = 470;               // point de contact (coords design)
+        // halo(s) qui pulsent au bout du doigt, sous l'illustration
+        for(int k=0;k<2;k++){
+            double uk = u + k*0.5; if(uk>=1.0) uk-=1.0;
+            if(uk>0.12){
+                double rp = (uk-0.12)/0.88;      // 0..1
+                float rad = (float)(rp*78.0);
+                int a = (int)((1.0-rp)*150.0); if(a<0)a=0;
+                GraphicsPath ring; ring.AddEllipse(X((float)(cx-rad)),Y((float)(cy-rad)),S(rad*2),S(rad*2));
+                Pen rpn(Color(a,236,120,180), S(2.5f)); g.DrawPath(&rpn,&ring);
+            }
+        }
+        // le doigt descend (tap) puis remonte, une fois par boucle
+        float dip = (u<0.42) ? (float)(sin(3.14159265*u/0.42)*9.0) : 0.0f;
+        if(gIllus) g.DrawImage(gIllus, RectF(X(468),Y(328.0f+dip),S(300),S(370)));
+    }
 
     // ---- titre + corps ----
     Text(g, L"Activate Windows", L"Segoe UI Semibold", 40, FontStyleBold, C_TXT, 843, 218);
@@ -211,6 +233,7 @@ LRESULT CALLBACK WndProc(HWND h, UINT m, WPARAM w, LPARAM l){
             POINT p={LOWORD(l),HIWORD(l)};
             if(PtInRect(&gNextHit,p) || PtInRect(&gNoKeyHit,p)) LaunchInstall();
             return 0; }
+        case WM_TIMER: InvalidateRect(h,NULL,FALSE); return 0;
         case WM_KEYDOWN: if(w==VK_ESCAPE) PostQuitMessage(0); return 0;
         case WM_ERASEBKGND: return 1;
         case WM_DESTROY: PostQuitMessage(0); return 0;
@@ -235,6 +258,7 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, LPWSTR, int){
     gHwnd = CreateWindowExW(WS_EX_TOPMOST, L"Win12Setup", L"Windows 12 Setup",
         WS_POPUP, 0,0, gScreenW, gScreenH, NULL,NULL,hi,NULL);
     ShowWindow(gHwnd, SW_SHOW); UpdateWindow(gHwnd);
+    SetTimer(gHwnd, 1, 33, NULL);   // ~30 fps pour l'animation du doigt
     MSG msg; while(GetMessageW(&msg,0,0,0)){ TranslateMessage(&msg); DispatchMessageW(&msg); }
     GdiplusShutdown(gTok); return 0;
 }

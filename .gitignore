@@ -33,3 +33,4 @@ apps/browser-identity/extension/_metadata/
 apps/setup-native/*.exe
 apps/setup-native/*.o
 apps/setup-native/activate_*.png
+apps/setup-native/activate_*.gif
