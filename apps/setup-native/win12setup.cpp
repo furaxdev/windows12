@@ -144,13 +144,12 @@ static void PaintActivate(Graphics& g){
         const double P = 1500.0;                 // période de la boucle (ms)
         double u = (double)(tick % (ULONGLONG)P) / P;  // phase 0..1
         double cx = 624, cy = 470;               // point de contact (coords design)
-        // halo(s) qui pulsent au bout du doigt, sous l'illustration
-        for(int k=0;k<2;k++){
-            double uk = u + k*0.5; if(uk>=1.0) uk-=1.0;
-            if(uk>0.12){
-                double rp = (uk-0.12)/0.88;      // 0..1
-                float rad = (float)(rp*78.0);
-                int a = (int)((1.0-rp)*150.0); if(a<0)a=0;
+        // un seul halo, émis quand le doigt appuie : fade-in -> fade-out (pas de "pop")
+        if(u>0.18 && u<0.95){
+            double life = (u-0.18)/(0.95-0.18);  // 0..1
+            float rad = (float)(6.0 + life*70.0);         // démarre petit, pas à 0
+            int a = (int)(sin(3.14159265*life)*140.0);    // monte puis redescend
+            if(a>0){
                 GraphicsPath ring; ring.AddEllipse(X((float)(cx-rad)),Y((float)(cy-rad)),S(rad*2),S(rad*2));
                 Pen rpn(Color(a,236,120,180), S(2.5f)); g.DrawPath(&rpn,&ring);
             }
@@ -212,7 +211,7 @@ static void LaunchInstall(){
     } else {
         MessageBoxW(gHwnd, L"(Aperçu UI — le backend d'installation (install.cmd) n'est pas présent ici.\n"
                            L"En WinPE, ceci lancerait diskpart + DISM + bcdboot.)",
-                    L"Windows 12 Setup", MB_OK|MB_ICONINFORMATION);
+                    L"Windows 12 Setup", MB_OK|MB_ICONINFORMATION|MB_TOPMOST|MB_SETFOREGROUND);
     }
 }
 
