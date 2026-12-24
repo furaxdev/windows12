@@ -28,6 +28,7 @@ static RECT  gNextHit, gNoKeyHit; // zones cliquables (coords écran réelles)
 static Bitmap* gIllus = nullptr;
 static Bitmap* gBg = nullptr;     // wallpaper vagues (vidéo), embarqué
 static Bitmap* gBgBlur = nullptr; // même wallpaper pré-flouté (effet acrylique de la carte)
+static ULONGLONG gStart = 0;      // horodatage de lancement (animation d'entrée, jouée une fois)
 
 // Palette relevée pixel par pixel sur la vidéo
 static const Color C_TXT      (255, 251,246,255);
@@ -138,25 +139,46 @@ static void PaintActivate(Graphics& g){
     Text(g, L"Windows Setup", L"Segoe UI", 21, FontStyleRegular, C_TXT_DIM, 560, 211);
     g.DrawLine(&wp, X(1442),Y(214), X(1462),Y(234)); g.DrawLine(&wp, X(1462),Y(214), X(1442),Y(234)); // close
 
-    // ---- illustration + animation de "tap" (boucle) ----
+    // ---- illustration + glow du bout du doigt + animation d'entrée (jouée une seule fois) ----
+    // Reproduit la vidéo d'AR : le doigt apparaît en fondu, puis un "tap" allume un coeur
+    // vert (0,245,77) + un halo bleu radial (15,90,185) qui montent en intensité, puis ça reste.
     {
-        ULONGLONG tick = GetTickCount64();
-        const double P = 1500.0;                 // période de la boucle (ms)
-        double u = (double)(tick % (ULONGLONG)P) / P;  // phase 0..1
-        double cx = 624, cy = 470;               // point de contact (coords design)
-        // un seul halo, émis quand le doigt appuie : fade-in -> fade-out (pas de "pop")
-        if(u>0.18 && u<0.95){
-            double life = (u-0.18)/(0.95-0.18);  // 0..1
-            float rad = (float)(6.0 + life*70.0);         // démarre petit, pas à 0
-            int a = (int)(sin(3.14159265*life)*140.0);    // monte puis redescend
-            if(a>0){
-                GraphicsPath ring; ring.AddEllipse(X((float)(cx-rad)),Y((float)(cy-rad)),S(rad*2),S(rad*2));
-                Pen rpn(Color(a,236,120,180), S(2.5f)); g.DrawPath(&rpn,&ring);
-            }
+        double now = (double)GetTickCount64();
+        double p = (now - (double)gStart) / 1800.0; if(p<0)p=0; if(p>1)p=1;
+        double pe = 1.0 - pow(1.0-p, 3.0);        // easeOutCubic (fondu/glissement du doigt)
+        double gi = (p-0.25)/0.75; if(gi<0)gi=0; if(gi>1)gi=1;  // intensité du glow (un peu après)
+        double cx = 612, cy = 438;                // point de contact (coords design)
+
+        // halo bleu radial (sous le doigt)
+        {
+            float R=90;
+            GraphicsPath gp; gp.AddEllipse(X((float)(cx-R)),Y((float)(cy-R)),S(R*2),S(R*2));
+            PathGradientBrush pgb(&gp);
+            pgb.SetCenterPoint(PointF(X((float)cx),Y((float)cy)));
+            pgb.SetCenterColor(Color((int)(165*gi), 15, 90, 185));
+            Color surr[]={ Color(0,15,90,185) }; int n=1; pgb.SetSurroundColors(surr,&n);
+            g.FillPath(&pgb,&gp);
         }
-        // le doigt descend (tap) puis remonte, une fois par boucle
-        float dip = (u<0.42) ? (float)(sin(3.14159265*u/0.42)*9.0) : 0.0f;
-        if(gIllus) g.DrawImage(gIllus, RectF(X(468),Y(328.0f+dip),S(300),S(370)));
+        // doigt : fondu + léger glissement vers le haut pendant l'entrée
+        if(gIllus){
+            float yoff = (float)((1.0-pe)*22.0);
+            ColorMatrix cm = {{
+                {1,0,0,0,0},{0,1,0,0,0},{0,0,1,0,0},{0,0,0,(REAL)pe,0},{0,0,0,0,1}}};
+            ImageAttributes ia; ia.SetColorMatrix(&cm);
+            RectF dr(X(468),Y(328.0f+yoff),S(300),S(370));
+            g.DrawImage(gIllus, dr, 0,0,(REAL)gIllus->GetWidth(),(REAL)gIllus->GetHeight(),
+                        UnitPixel, &ia);
+        }
+        // coeur vert vif au point de contact (par-dessus le doigt)
+        {
+            float R=20;
+            GraphicsPath gp; gp.AddEllipse(X((float)(cx-R)),Y((float)(cy-R)),S(R*2),S(R*2));
+            PathGradientBrush pgb(&gp);
+            pgb.SetCenterPoint(PointF(X((float)cx),Y((float)cy)));
+            pgb.SetCenterColor(Color((int)(235*gi), 0, 245, 77));
+            Color surr[]={ Color(0,0,245,77) }; int n=1; pgb.SetSurroundColors(surr,&n);
+            g.FillPath(&pgb,&gp);
+        }
     }
 
     // ---- titre + corps ----
@@ -232,7 +254,10 @@ LRESULT CALLBACK WndProc(HWND h, UINT m, WPARAM w, LPARAM l){
             POINT p={LOWORD(l),HIWORD(l)};
             if(PtInRect(&gNextHit,p) || PtInRect(&gNoKeyHit,p)) LaunchInstall();
             return 0; }
-        case WM_TIMER: InvalidateRect(h,NULL,FALSE); return 0;
+        case WM_TIMER:
+            InvalidateRect(h,NULL,FALSE);
+            if(GetTickCount64() - gStart > 2100) KillTimer(h,1);  // anim d'entrée jouée -> stop redraw
+            return 0;
         case WM_KEYDOWN: if(w==VK_ESCAPE) PostQuitMessage(0); return 0;
         case WM_ERASEBKGND: return 1;
         case WM_DESTROY: PostQuitMessage(0); return 0;
@@ -257,7 +282,8 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, LPWSTR, int){
     gHwnd = CreateWindowExW(WS_EX_TOPMOST, L"Win12Setup", L"Windows 12 Setup",
         WS_POPUP, 0,0, gScreenW, gScreenH, NULL,NULL,hi,NULL);
     ShowWindow(gHwnd, SW_SHOW); UpdateWindow(gHwnd);
-    SetTimer(gHwnd, 1, 33, NULL);   // ~30 fps pour l'animation du doigt
+    gStart = GetTickCount64();
+    SetTimer(gHwnd, 1, 33, NULL);   // ~30 fps pendant l'animation d'entrée (s'arrête ensuite)
     MSG msg; while(GetMessageW(&msg,0,0,0)){ TranslateMessage(&msg); DispatchMessageW(&msg); }
     GdiplusShutdown(gTok); return 0;
 }
